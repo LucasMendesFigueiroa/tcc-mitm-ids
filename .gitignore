@@ -1,0 +1,86 @@
+# Bases originais e saídas locais do TCC
+# Estas regras não retiram arquivos que já estão no índice.
+/data/
+/results/
+/reports/
+/artifacts/
+/models/
+/checkpoints/
+/mlruns/
+
+# Capturas, exportações e cópias fora de data/
+*.pcap
+*.pcapng
+*.cap
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.npy
+*.npz
+*.sqlite
+*.sqlite3
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.tgz
+*.xz
+*.bz2
+*.zst
+
+# Modelos e estados de treino
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.keras
+
+# Configurações privadas e material de autenticação
+.env
+.env.*
+!.env.example
+/configs/local/
+*.local.yaml
+*.local.yml
+*.local.json
+secrets/
+credentials/
+keys/
+*.key
+*.pem
+*.p12
+*.pfx
+*.keytab
+*.keylog
+sslkeylog*.txt
+
+# Ambientes, caches e saídas de ferramentas Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+*.log
+
+# Arquivos locais do editor e do sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
