@@ -1,0 +1,204 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usepackage{booktabs}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{122F43}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{muted}{HTML}{425D6C}
+\definecolor{mint}{HTML}{7EE4CF}
+\setlength{\parindent}{0pt}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\hypersetup{pdftitle={Auditoria de mensagens ARP e DNS em redes Wi-Fi},pdfauthor={Lucas Mendes Figueiroa}}
+\newcommand{\defesatopo}[2]{\vspace*{2mm}{\color{sea}\scriptsize\bfseries #1\par}\vspace{2mm}
+{\fontsize{14.4}{16}\selectfont\bfseries #2\par}\vfill}
+\newcommand{\defesafonte}[1]{\vfill{\color{muted}\scriptsize #1\hfill\textbf{\insertframenumber}\par}\vspace{2mm}}
+\newcommand{\defesaponto}[2]{{\color{sea}\bfseries #1\par}\smallskip #2\par}
+\newcommand{\defesanota}[1]{\vfill{\bfseries\color{sea}#1\par}}
+\newcommand{\defesabarra}[1]{{\color{sea}\rule{#1mm}{2.5mm}}}
+\begin{document}
+{\setbeamercolor{background canvas}{bg=ink}
+\begin{frame}[plain,t]
+\vspace*{5mm}{\color{mint}\small\bfseries DEFESA DE TCC / UFOP    /    João Monlevade\par}
+\vfill{\color{white}\fontsize{18}{21}\selectfont\bfseries Auditoria de mensagens ARP e DNS em redes Wi-Fi e limites da comparação entre regras e aprendizado de máquina\par}
+\vfill{\color{white}\large\textbf{Lucas Mendes Figueiroa}\par\smallskip\normalsize Orientador: Dr. Theo Silva Lins\par}
+\vspace{4mm}{\color{mint}\small Engenharia de Computação\par Universidade Federal de Ouro Preto\par}\vspace*{6mm}
+\end{frame}}
+\begin{frame}[plain,t]
+\defesatopo{PERGUNTA DE PESQUISA}{O que uma resposta permite afirmar?}
+\defesaponto{Operação}{Os campos indicam uma resposta ARP ou DNS.}
+\vfill
+\defesaponto{Cenário}{A base associa a mensagem a uma classe publicada.}
+\vfill
+\defesaponto{Autenticidade}{É preciso confirmar o conteúdo com uma fonte independente.}
+\defesafonte{Monografia 023, objetivos e conclusão}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{DADOS}{Cada captura responde a uma pergunta}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\textbf{Base} & \textbf{Cenário} & \textbf{Uso na pesquisa}\\\midrule
+AWID3 & Website Spoofing (Att21) & Treino e avaliação temporal\\
+AWID3 & Evil Twin & Mudança de cenário\\
+WPA3 & ARP e DNS Spoofing & Aplicação sem ajuste\\
+\end{tabular*}}
+\defesanota{Os 54 fragmentos de Att21 pertencem a uma única coleta.}
+\defesafonte{Chatzoglou et al. (2021) e Halbouni et al. (2026)}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{MÉTODO}{O treino respeitou a ordem da captura}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\textbf{DNS em Att21} & \textbf{Normais} & \textbf{De cenário}\\\midrule
+Treino & 1.436 & \textbf{28}\\
+Validação & 34 & \textbf{1.241}\\
+Trecho final & 86 & \textbf{443}\\
+\end{tabular*}}
+\defesanota{A cada corte, reiniciei o histórico e aguardei 65 segundos.}
+\defesafonte{Estudo 019, divisão temporal de Att21}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{RESULTADO EM DNS}{A acurácia balanceada variou de 49,53\% a 99,36\%}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\textbf{Captura} & \textbf{Sinais de cenário} & \textbf{Sinais em normais} & \textbf{AB}\\\midrule
+Att21 final & 1 de 443 & 1 de 86 & \textbf{49,53\%}\\
+Evil Twin & 159 de 161 & 2 de 4.441 & \textbf{99,36\%}\\
+\end{tabular*}}
+\defesanota{A mesma regressão logística usou apenas o cabeçalho DNS e um limiar fixo nas duas capturas.}
+\defesafonte{Estudo 019, análise secundária com limiar de validação}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{AUDITORIA DNS}{Cinco campos reproduziram as sinalizações}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+Perguntas & Respostas & Autoridade & Adicionais & Bit AA\\\midrule
+\color{sea}\Huge\bfseries 1 & \color{sea}\Huge\bfseries 1 & \color{sea}\Huge\bfseries 0 & \color{sea}\Huge\bfseries 0 & \color{sea}\Huge\bfseries 1\\
+\end{tabular*}
+\defesanota{O servidor se declara autoridade. O padrão não verifica o endereço devolvido.}
+\defesafonte{Estudo 019, inspeção posterior dos escores}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{AUDITORIA ARP}{O histórico ARP muda conforme a vista}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\textbf{Histórico de 60 segundos} & \textbf{CSV} & \textbf{Ethernet}\\\midrule
+Respostas elegíveis & 556 & \textbf{376}\\
+Algum par IP e MAC indisponível & 556 & \textbf{47}\\
+Outro MAC para o mesmo IPv4 & 1 & \textbf{374}\\
+\end{tabular*}}
+\defesanota{Em 200 registros do CSV, o MAC aparece abreviado. Não há pareamento seguro entre as vistas.}
+\defesafonte{Estudo 022, ARP Spoofing no WPA3}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{TRANSFERÊNCIA}{No WPA3, só podemos contar sinalizações}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\textbf{Método por volume} & \textbf{ARP de 562} & \textbf{DNS de 618}\\\midrule
+Regra de 5 segundos & 414 & \textbf{197}\\
+Regressão logística de 5 segundos & 88 & \textbf{618}\\
+LSTM de 50 segundos & 544 & \textbf{0}\\
+\end{tabular*}}
+\defesanota{Todas as respostas elegíveis têm rótulo de cenário. Falta a classe normal para estimar falsos positivos.}
+\defesafonte{Estudos 021 e 022, respostas dos arquivos de spoofing}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{SENSIBILIDADE DA LSTM}{O volume de respostas pesou mais em ARP}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\textbf{Histórico de entrada} & \multicolumn{2}{r@{}}{\textbf{Sinais em 562 respostas}}\\\midrule
+Observado & \defesabarra{60.98} & 544\\
+Pedidos na média de treino & \defesabarra{54.82} & 489\\
+Respostas na média de treino & \defesabarra{0.11} & 1\\
+Ordem dos blocos invertida & \defesabarra{59.97} & 535\\
+\end{tabular*}}
+\defesanota{Ao substituir o volume de respostas pela média de treino, a LSTM passou de 544 sinais para um.}
+\defesafonte{Estudo 022, teste de sensibilidade no WPA3}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{COMPARAÇÃO PRINCIPAL}{O ganho em DNS veio com mais alertas}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\textbf{Evil Twin} & \textbf{Sinais de cenário} & \textbf{Sinais em normais} & \textbf{AB}\\\midrule
+Regra de 5 s & 15 de 161 & 689 de 4.441 & \textbf{46,90\%}\\
+Logística de 50 s & 87 de 161 & 2.130 de 4.441 & \textbf{53,04\%}\\
+\end{tabular*}}
+\defesanota{A regressão sinalizou mais 72 respostas de cenário e mais 1.441 normais nas mesmas 4.602 respostas.}
+\defesafonte{Estudo 019, amostra comum de Evil Twin}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{COMPARAÇÃO POR VOLUME}{O ganho se repetiu nas duas capturas?}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\textbf{Acurácia balanceada} & \textbf{Att21 final} & \textbf{Evil Twin}\\\midrule
+Regra de 5 s & 48,65\% & \textbf{47,13\%}\\
+PCAD & 50,00\% & \textbf{49,30\%}\\
+Logística de 50 s & 60,54\% & \textbf{52,94\%}\\
+LSTM & 57,02\% & \textbf{63,23\%}\\
+\end{tabular*}}
+\defesanota{Nenhum modelo supervisionado de volume superou a regra nas duas amostras sem sinalizar mais normais.}
+\defesafonte{Estudo 022, DNS com 529 e 4.734 respostas}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{CONCLUSÃO}{O rótulo de cenário não comprova falsificação}
+\defesaponto{O que medi}{A auditoria identificou operações e padrões associados aos rótulos.}
+\vfill
+\defesaponto{Custo dos alertas}{Na comparação principal, a regressão marcou mais 72 respostas de cenário e mais 1.441 normais.}
+\vfill
+\defesaponto{Próximo teste}{Reservar sessões independentes e verificar cada resposta com uma fonte externa ao tráfego.}
+\defesafonte{Monografia 023, conclusão}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{APOIO PARA A BANCA}{O ajuste das árvores funcionou em outra coleta?}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\textbf{DNS por modelo} & \textbf{Att21 final} & \textbf{Evil Twin}\\\midrule
+Random Forest inicial & 30,35\% & \textbf{89,97\%}\\
+Random Forest ajustado & 36,05\% & \textbf{57,51\%}\\
+XGBoost inicial & 42,10\% & \textbf{97,43\%}\\
+XGBoost ajustado & 41,27\% & \textbf{58,10\%}\\
+\end{tabular*}}
+\defesanota{A busca somou 2.160 avaliações de validação em ARP e DNS. A tabela mostra a acurácia balanceada em DNS.}
+\defesafonte{Estudo 020, busca de hiperparâmetros}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{APOIO PARA A BANCA}{Como decisões opostas podem dar 50\%?}
+{\small\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\textbf{ARP em Att21} & \textbf{Cenário} & \textbf{Normal} & \textbf{AB}\\\midrule
+Regra & 111.537 de 111.537 & 6 de 6 & \textbf{50,00\%}\\
+Floresta ajustada & 0 de 111.537 & 0 de 6 & \textbf{50,00\%}\\
+\end{tabular*}}
+\defesanota{A acurácia balanceada é a média das taxas de acerto das duas classes.}
+\defesafonte{Estudo 021, trecho final de Att21}
+\end{frame}
+
+\begin{frame}[plain,t]
+\defesatopo{APOIO PARA A BANCA}{Como testar falsificações individuais?}
+\defesaponto{ARP}{Registrar quando cada vínculo entre IPv4 e MAC recebeu autorização para mudar.}
+\vfill
+\defesaponto{DNS}{Obter a resposta esperada e comparar mensagens legítimas e falsas com cabeçalhos iguais.}
+\vfill
+\defesaponto{Avaliação}{Separar sessões inteiras antes do treino e fixar um limite de alertas em tráfego legítimo.}
+\defesafonte{Monografia 023, proposta de validação futura}
+\end{frame}
+
+\end{document}
