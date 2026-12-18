@@ -1,0 +1,46 @@
+\chapter{Ensaios preparatórios da edição 004}
+\label{ap:ensaios004}
+O apêndice anterior documenta a execução inicial. A revisão 004 acrescentou 25 testes aos 56 anteriores. Os 81 testes passaram no ambiente Python 3.12.16. A Tabela~\ref{tab:testes004} separa as verificações por componente. A suíte utiliza exemplos fictícios. A regressão da auditoria utiliza, separadamente, os relatórios e as saídas sanitizadas existentes.
+
+\begin{table}[htbp]
+\centering
+\caption{Testes de software por componente na edição 004}
+\label{tab:testes004}
+\small
+\begin{tabular}{lrl}
+\hline
+Componente & Testes & Objeto verificado\\
+\hline
+C01 a C04 & 39 & Inventário, leitura, reconciliação e auditoria\\
+C05 & 8 & Grupos e alcance das dependências\\
+C06 & 13 & Estado, memória e correspondência temporal\\
+C07 & 5 & Atributos e borda de janela\\
+C08 & 4 & Regras, indicadores condicionais e abstenção\\
+C09 & 7 & Formato das entradas e isolamento do teste\\
+C11 & 5 & Contagens, denominadores e episódios\\
+\hline
+Total & 81 & Casos de teste aprovados\\
+\hline
+\end{tabular}
+\par Fonte: execução local de testes unitários na revisão 004.
+\end{table}
+
+\section{Atributos e regras}
+No exemplo encerrado em 65 segundos, a janela contém uma solicitação e duas respostas ARP. Uma das duas respostas não apresenta pedido compatível dentro do prazo. A fração observada é $1/2$. O máximo de emissores distintos por endereço no histórico é dois. A quantidade de intervalos entre respostas é insuficiente para estimar o coeficiente de variação.
+
+Houve três respostas DNS comparáveis na mesma tentativa. A primeira ficou disponível dez milissegundos após a consulta. A segunda apenas mudou a ordem dos registros e a terceira mudou o conjunto. Assim, $2/3$ das respostas são posteriores à primeira e $1/3$ diverge dela. As regras com memória produziram indícios para os dois protocolos. A referência independente permaneceu indeterminada.
+
+Um teste adicional utilizou a sequência de conjuntos $A,B,B,A$. A comparação com a resposta imediatamente anterior classificava a segunda ocorrência de $B$ como igual. Após a correção, ambas as ocorrências de $B$ divergem do conjunto inicial e a última resposta volta a coincidir com ele. Os controles que dependem do analisador foram exercitados com indicadores fictícios. Sua equivalência com o analisador externo ainda não foi medida.
+
+\section{Entradas e métricas}
+O ensaio de entrada apresentou a cada família tabular onze vetores por partição de desenvolvimento. Para as famílias temporais, onze vetores espaçados por cinco segundos produziram duas sequências sobrepostas de dez passos. Essas quantidades servem apenas à verificação de formato. A exclusão de uma observação intermediária impediu a formação de sequências completas naquele exemplo. Não houve ajuste de estimadores, busca de parâmetros ou acesso ao desempenho de um conjunto real de teste.
+
+No controle aritmético, foram estipulados 40 verdadeiros positivos, oito falsos positivos, 942 verdadeiros negativos e dez falsos negativos. Os resultados esperados e obtidos foram
+\[
+ F_1 = \frac{80}{80+8+10} \simeq 0{,}8163
+ \qquad
+ \mathrm{FPR} = \frac{8}{942+8} \simeq 0{,}00842.
+\]
+São valores de uma matriz fictícia, sem correspondência com previsões sobre AWID3 ou WPA3. Sem negativos avaliáveis, a taxa de falsos positivos permanece indefinida. A implementação também distingue abstenção, referência ausente e transição. No controle de episódios, um alerta já ativo no início é contado separadamente. Na ausência de novo disparo dentro do intervalo, o tempo para detecção é censurado.
+
+A reprodução usa os comandos do apêndice anterior. A conferência dos 15 resumos SHA-256 permanece vinculada ao parecer 001. A conferência da edição 004 abrange separadamente os arquivos do novo pacote. A validade dos testes preparatórios não substitui a determinação de grupos independentes, a avaliação com dados reais e a revisão acadêmica.

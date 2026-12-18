@@ -1,0 +1,108 @@
+\section{Vínculos ARP, sensibilidade da LSTM e transferência por volume}
+\label{sec:transferencia022}
+
+A aplicação ao WPA3 deixou duas questões relacionadas. Seria possível recuperar os vínculos ARP ausentes na exportação? A diferença nas sinalizações das redes temporais poderia decorrer dessa perda? Para responder, o estudo 022 examinou separadamente os campos de cada vista e as entradas efetivamente fornecidas aos modelos. A análise é retrospectiva. Os rótulos, as escalas, os pesos e os limiares permaneceram fixos.
+
+\subsection{Recuperação de atributos nas vistas do WPA3}
+
+Nos 200 registros ARP fora do perfil de endereço de origem, o campo contém um prefixo textual, um sublinhado e três octetos hexadecimais. A estrutura é compatível com uma representação abreviada. O sufixo não identifica de modo unívoco os seis octetos. Para verificar se seria possível recuperar os atributos em outra representação, analisaram-se os quadros das duas capturas do cenário \textit{ARP Spoofing}.
+
+O monitoramento simultâneo descrito por \citeonline[p.~11]{wpa3} motivou o confronto entre horários e campos observáveis. Os tempos exportados têm resolução de um segundo. Na vista de rádio, os 26.876 números de quadro, comprimentos e horários arredondados ao segundo mais próximo coincidiram com o CSV. A concordância desses metadados não recuperou a operação ARP. Nas 965 posições com indicação ARP no CSV, o leitor classificou 923 quadros como pertencentes a outras categorias que a de dados, 40 como dados sem carga útil e dois como protegidos. Nenhum forneceu uma mensagem ARP decodificável no perfil utilizado.
+
+Na vista Ethernet, nenhuma mensagem ARP coincidiu com o tempo absoluto exato de uma linha ARP exportada. Dada a resolução do relógio, fez-se um diagnóstico adicional com segundo arredondado, operação, endereços IPv4 de origem e destino e os três octetos finais do MAC de origem. Entre as 200 linhas abreviadas, 177 ficaram sem candidato, 21 apresentaram ambiguidade e apenas duas produziram uma correspondência única nos dois sentidos. A unicidade sob uma chave parcial não certifica a identidade do evento. Preservaram-se os campos e rótulos originais.
+
+\begin{table}[htbp]
+\centering
+\caption{Indicadores de vínculo no cenário ARP Spoofing do WPA3}
+\label{tab:vistas022}
+\small
+\begin{tabular}{lrr}
+\hline
+Indicador & CSV & Ethernet\\
+\hline
+Respostas antes das exclusões & 763 & 445\\
+Respostas elegíveis & 556 & 376\\
+Janela com algum par indisponível & 556 & 47\\
+Mesmo par observado na janela & 555 & 375\\
+Outro MAC observado para o mesmo IP & 1 & 374\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.93\linewidth}
+\footnotesize
+Fonte: elaboração própria, estudo 022. A espera inicial é de 65 segundos. Para cada resposta elegível, consideraram-se solicitações e respostas dos 60 segundos completos anteriores, separadas por vista. As três últimas linhas podem se sobrepor.
+\end{minipage}
+\end{table}
+
+A Tabela~\ref{tab:vistas022} mostra que os indicadores de recorrência e de diversidade de vínculos, relacionados aos atributos de \citeonline[algoritmo~2]{yang2025}, podem ser calculados diretamente na Ethernet. Uma janela com par indisponível pode incluir um registro de outro IP. A ausência de informação nesse registro não significa que todos os vínculos da janela estejam incorretos. Como as vistas observam populações diferentes, a distância entre uma e 374 ocorrências não mede a quantidade de erros do CSV. Os números também diferem do diagnóstico da Tabela~\ref{tab:arp019}, que examinou outros cenários e apenas respostas anteriores.
+
+\subsection{Dependência dos canais temporais}
+
+A representação da entrada delimita o que uma rede pode aprender. \citeonline[p.~4]{woodbridge2016} empregam uma LSTM para reconhecer dependências entre caracteres de nomes de domínio. Neste trabalho, cada rede observa dez pares de contagens de pedidos e respostas nos 50 segundos anteriores. As redes ARP e DNS têm parâmetros e escalas próprios. Nenhuma recebe o campo MAC. Portanto, a perda desse campo limita os modelos que dependem de vínculos, mas não explica diretamente o contraste entre as duas redes temporais.
+
+A LSTM de ARP havia sinalizado 538 das 556 respostas comuns aos métodos. As seis respostas adicionais com volumes disponíveis também foram sinalizadas. Para analisar a sensibilidade, substituiu-se um canal por vez pela média de treino na escala de $\log(1+x)$, que corresponde a zero após padronização. Esse procedimento preserva o outro canal. Em um ensaio separado, inverteu-se a ordem dos dez blocos. As intervenções foram aplicadas apenas a cópias em memória.
+
+\begin{table}[htbp]
+\centering
+\caption{Sinalizações da LSTM no WPA3 sob alterações da entrada}
+\label{tab:lstm022}
+\small
+\begin{tabular}{lrr}
+\hline
+Condição & ARP de 562 & DNS de 618\\
+\hline
+Histórico observado & 544 & 0\\
+Pedidos na média de treino & 489 & 0\\
+Respostas na média de treino & 1 & 0\\
+Ambos os canais na média & 0 & 0\\
+Blocos em ordem inversa & 535 & 0\\
+\hline
+\end{tabular}
+\par\smallskip
+{\footnotesize Fonte: elaboração própria, estudo 022. Semente 42 e escore estritamente superior a 0,5.}
+\end{table}
+
+Ao neutralizar as respostas em ARP, a mediana do escore caiu de 0,8404 para 0,0333 e 543 decisões mudaram. A neutralização dos pedidos alterou 63 decisões e a inversão da ordem, 17. As mudanças individuais podem ocorrer em ambos os sentidos, razão pela qual diferem da variação líquida apresentada na Tabela~\ref{tab:lstm022}. O volume de respostas foi o canal de maior influência nesses ensaios. As entradas modificadas servem para examinar o modelo e não permitem atribuir causalidade a uma intervenção na rede.
+
+Em DNS, o maior escore observado foi 0,2693. As intervenções mantiveram todos os valores abaixo de 0,32. Nas cinco inicializações do piloto, com sementes 42, 7, 17, 73 e 101, o maior escore DNS sem intervenção foi 0,4668. Nenhuma inicialização alcançou o limiar no WPA3. As sinalizações ARP variaram de 458 a 544. A mesma rede DNS da semente 42 sinalizou 339 de 529 respostas no fim de Att21 e 2.142 de 4.734 em \textit{Evil Twin}. A ausência de sinalizações no WPA3 depende das entradas observadas e do limiar adotado. Esse resultado não demonstra que a rede seja incapaz de sinalizar tráfego DNS em geral.
+
+\subsection{Distribuição dos volumes e alcance da generalização}
+
+A transferência entre coletas requer examinar a distribuição dos atributos, além de verificar se as colunas existem nas duas bases \cite{transferencia2025,arp2023}. Em ARP, a mediana do número de respostas nos 50 segundos anteriores passou de 11 no treino para 81 no WPA3. Em DNS, caiu de 302 para 80,5. A mediana de consultas DNS passou de 507 para 62. Essas medianas foram calculadas sobre as janelas de cada resposta, mantendo suas repetições.
+
+No WPA3, 551 das 562 sequências ARP apresentaram pelo menos uma das 20 contagens fora dos limites mínimo e máximo do treino na posição e no canal correspondentes. Nenhuma das 618 sequências DNS excedeu esses limites. Contudo, as 618 respostas DNS reuniram apenas 31 sequências distintas, e as 562 respostas ARP reuniram 112. Nenhuma sequência completa do WPA3 apareceu no treino do respectivo protocolo. Permanecer dentro dos limites de cada variável não assegura que o modelo já tenha observado sua combinação.
+
+Para comparar os modelos com entradas observáveis nas duas bases, retirou-se a exigência de campos locais e mantiveram-se apenas os volumes. Em \textit{Evil Twin}, isso recuperou 132 respostas normais além das 4.602 da Tabela~\ref{tab:metodos019}. A nova população contém 4.573 normais e 161 de cenário. Como \citeonline[tabela~3]{awid3} documentam cenários distintos, a transferência para \textit{Evil Twin} não constitui uma repetição independente de Att21.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação com volumes de tráfego como únicas entradas}
+\label{tab:volumes022}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\hline
+ & \multicolumn{2}{c}{AB em DNS (\%)} & \multicolumn{2}{c}{Sinalizações no WPA3}\\
+Método & Att21 final & Evil Twin & ARP de 562 & DNS de 618\\
+\hline
+Regra de 5 s & 48,65 & 47,13 & 414 & 197\\
+PCAD & 50,00 & 49,30 & 312 & 548\\
+RF de 5 s & 50,65 & 55,55 & 177 & 155\\
+XGBoost de 5 s & 53,58 & 56,88 & 430 & 465\\
+LightGBM de 5 s & 54,42 & 55,48 & 446 & 465\\
+Logística de 5 s & 60,56 & 53,05 & 88 & 618\\
+Logística de 50 s & 60,54 & 52,94 & 288 & 550\\
+1D-CNN & 50,00 & 63,98 & 543 & 493\\
+LSTM & 57,02 & 63,23 & 544 & 0\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.93\linewidth}
+\footnotesize
+Fonte: elaboração própria, estudo 022. Métodos do piloto 014. As duas colunas de acurácia balanceada usam 529 e 4.734 respostas do AWID3, respectivamente. As duas colunas do WPA3 indicam frequências absolutas, sem estimativa de eficácia.
+\end{minipage}
+\end{table}
+
+Somente o PCAD obteve AB maior que a regra sem sinalizar mais normais nos dois blocos DNS da Tabela~\ref{tab:volumes022}. No trecho final, porém, o PCAD não sinalizou resposta alguma. Em \textit{Evil Twin}, sinalizou nove respostas de cenário e 320 normais, contra 15 e 689 pela regra. O ganho numérico veio da redução das sinalizações entre normais, mesmo com menos acertos de cenário.
+
+A LSTM apresentou outra relação entre custos e acertos. No trecho final, sinalizou 294 respostas de cenário e 45 normais, contra 55 e 13 pela regra. Em \textit{Evil Twin}, sinalizou 114 e 2.028, contra 15 e 689. Nenhum classificador supervisionado satisfez o critério de vantagem nos dois blocos. Em ARP, todos os nove métodos obtiveram 50\% de AB no fim de Att21, sinalizando todas as respostas ou nenhuma. Usar a mesma definição dos atributos tornou a comparação reproduzível, mas não resolveu a mudança de distribuição nem a falta de exemplos normais no destino WPA3.

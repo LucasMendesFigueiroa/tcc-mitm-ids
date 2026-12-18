@@ -1,0 +1,48 @@
+\chapter{Há sessões independentes no recorte do AWID3?}
+\label{cap:fronteiras007}
+
+A possibilidade de medir generalização depende da unidade que ficará fora do desenvolvimento. Um teste em outra sessão exige evidência de uma segunda coleta. Em um protocolo com treino, validação e teste em sessões mutuamente exclusivas, seriam necessárias pelo menos três unidades separáveis. Mesmo esse número não assegura suporte para cada classe. O objetivo desta auditoria foi verificar se a divisão física dos arquivos do AWID3 fornece essas unidades.
+
+\section{O que os artigos permitem inferir}
+\citeonline[p.~6--7, Tabela~3]{awid3} associam o cenário \textit{Website\_spoofing} ao identificador Att21. A tabela registra um arquivo com 2.668.583 quadros, dos quais 501.772 são indicados como de ataque. A faixa de fase vai do quadro 16.410 ao 2.668.583. Os extremos não fornecem uma lista de episódios independentes. A associação do cenário a uma captura tampouco comprova correspondência individual entre os quadros e a exportação local.
+
+\citeonline[p.~10 e 12]{natkaniec2023} distinguem duas sessões de gravação no AWID e usam a proveniência dos conjuntos ao definir o teste. Esse precedente exemplifica a evidência que seria necessária para interpretar o resultado como desempenho em outra sessão. Trata-se de outra seleção de dados. A descrição dessas sessões não se aplica automaticamente aos fragmentos de Att21.
+
+Dois riscos orientam a análise. O primeiro é reconhecer o equipamento pelos identificadores da coleta \cite[p.~4]{selecao2022}. O segundo é interpretar uma avaliação dentro da mesma coleta como evidência de transferência para tráfego novo. Em seu desenho de transferência, \citeonline[p.~13]{transferencia2025} separam a seleção de atributos da avaliação em tráfego ainda não apresentado ao modelo. A decisão local foi preservar a origem comum antes de calcular atributos e manter o WPA3 reservado. Houve exposição anterior aos agregados do WPA3 na auditoria dos rótulos.
+
+\section{Verificação das fronteiras}
+A análise usou os metadados da reconciliação de registros e as contingências por classe. A ordem das partes foi a do manifesto, de A-00 a A-53. O relógio relativo das partes tem uma única origem e os instantes exportados apresentam resolução aparente de um segundo. Não houve ajuste de relógios nem ordenação posterior pelos tempos.
+
+Foram conferidos 326.263 indicadores, dos quais 11.781 eram de DNS e 314.482 de ARP. Os números de quadro declarados cresceram estritamente. Para cada indicador, subtraiu-se do número declarado a soma do ordinal local com o total de linhas das partes anteriores. A diferença evoluiu de zero a 16 sem recuar, em concordância com as 16 lacunas da auditoria geral. O cálculo usou o tamanho efetivo de cada parte. A existência de linhas sem os protocolos selecionados impede interpretar o salto entre dois indicadores como perda de quadros.
+
+Em cada par de partes consecutivas, mediu-se o intervalo entre o último indicador da primeira e o primeiro da segunda. Repetiu-se o cálculo para respostas DNS com QR igual a 1 e para respostas ARP com operação igual a 2. A ausência de resposta em qualquer dos lados deixou a fronteira sem medida para o protocolo. Não se saltou uma parte vazia para formar outro par.
+
+\begin{table}[htbp]
+\centering
+\caption{Intervalos entre indicadores de partes consecutivas do AWID3}
+\label{tab:fronteiras007}
+\small
+\begin{tabular}{lrrrr}
+\hline
+População & Medidas & Mesmo segundo & Maior intervalo & Sem medida\\
+\hline
+ARP ou DNS & 53 & 44 & 3 s & 0\\
+Respostas DNS & 53 & 23 & 7 s & 0\\
+Respostas ARP & 51 & 24 & 15 s & 2\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.95\linewidth}
+\footnotesize
+Fonte: elaboração própria a partir das 53 fronteiras do plano C05, edição 007. Cada linha é uma leitura das mesmas fronteiras. A parte A-08 não apresenta respostas ARP.
+\end{minipage}
+\end{table}
+
+Nos 53 pares, houve 44 diferenças de zero segundo, sete de um segundo, uma de dois e uma de três. Mesmo segundo significa igualdade na resolução exportada. Não demonstra simultaneidade física, duplicação nem relação entre duas mensagens. Um intervalo maior entre respostas de um protocolo também não estabelece que a captura tenha sido interrompida. O conjunto das observações é compatível com uma exportação contínua fragmentada em arquivos.
+
+\section{Decisão sobre a divisão}
+As 2.093 respostas DNS de classe normal e 2.606 de cenário pertencem à mesma família de origem. O mesmo ocorre com as 134 respostas ARP normais e 314.051 de cenário. Há uma família documental para desenvolvimento. O número de episódios independentes dentro dela permanece indeterminado. A captura associada e seus derivados foram mantidos juntos por precaução contra dependência entre representações.
+
+A análise de fronteiras antecedeu a atribuição de observações aos trechos do piloto. Os testes com dados fictícios verificaram a rejeição de cópias, sequências cruzadas e dependências que ultrapassam uma fronteira. O caso de 107 segundos inteiramente contido foi aceito. Esses testes não medem o alcance real de uma amostra de Att21.
+
+Para comparar repetições independentes de um mesmo cenário, seria necessário vincular observações a coletas distintas por meio de documentação de origem, identificar cópias e verificar o suporte após as exclusões. O piloto adotou uma pergunta mais restrita. Um método preserva a concordância em trechos posteriores da mesma sessão? A análise exigiu separação cronológica antes da construção dos atributos, reinício do estado e exclusão dos históricos que cruzavam cada limite.

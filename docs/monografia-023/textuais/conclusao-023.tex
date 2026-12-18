@@ -1,0 +1,26 @@
+\chapter{Conclusão}
+\label{cap:conclusao023}
+
+Uma resposta DNS pode coincidir com o padrão predominante de um cenário de ataque e ainda conter o endereço correto. Da mesma forma, observar dois endereços MAC associados a um IPv4 não informa qual equipamento estava autorizado a usá-lo. Nos recortes de AWID3 e WPA3 examinados, foi possível localizar essas situações e medir como regras e modelos reagiram a elas. A autenticidade de cada resposta permaneceu indeterminada.
+
+\section{O que a auditoria por pacote permitiu estabelecer}
+
+A primeira pergunta do capítulo~\ref{cap:recorte} tratou da evidência necessária para distinguir uma operação de protocolo, uma anotação de cenário e uma falsificação. A auditoria identificou a operação pelos campos da mensagem e recuperou a classe publicada da própria linha exportada. O vínculo entre essas duas observações permitiu conferir a consistência dos registros e reconhecer lacunas na coleta.
+
+Em ARP, a recuperação de atributos para 376 respostas Ethernet ampliou o que se pôde observar nessa vista. As duas candidatas únicas encontradas entre os 200 registros abreviados do CSV dependeram de uma chave parcial. Preservar a separação entre as vistas evitou atribuir a uma mensagem um vínculo observado em outra. Em DNS, a concordância entre captura e exportação verificou a representação de campos, mas ambas as fontes podiam registrar a mesma informação indevida.
+
+A contribuição da auditoria foi delimitar quais verificações podem ser reproduzidas para cada unidade e em que ponto a conclusão passa a exigir outra fonte. Para ARP, falta o histórico autorizado de vínculos no domínio observado. Para DNS, falta uma referência contemporânea que associe a consulta completa à resposta esperada na mesma visão da rede.
+
+\section{O que a comparação entre regras e modelos demonstrou}
+
+A segunda pergunta investigou se o histórico e o aprendizado de máquina melhoram as decisões em relação a regras simples. Na amostra comum de 4.602 respostas DNS de \textit{Evil Twin}, a regressão temporal alcançou 53,04\% de acurácia balanceada e a regra de volume, 46,90\%. A diferença correspondeu, em termos líquidos, a 72 sinalizações adicionais entre as respostas de cenário e 1.441 entre as normais. A vantagem na média das duas classes veio acompanhada de um custo que a média, isoladamente, oculta.
+
+A análise de transferência também mostrou que uma configuração fixa pode alcançar 99,36\% de concordância balanceada em uma captura e 49,53\% em outra. O padrão de cabeçalho que reproduziu suas decisões oferece um controle simples para experimentos futuros. Os ajustes de Random Forest e XGBoost, a seleção de atributos e a comparação restrita a volumes não demonstraram vantagem supervisionada estável pelo critério adotado.
+
+A comparação exploratória respondeu como os métodos se comportaram nas respostas observadas. A questão do ganho em episódios independentes de falsificação continua aberta. No WPA3, as respostas dos respectivos cenários pertenciam a uma só classe. No AWID3, os períodos de Att21 compartilham a origem e a passagem para \textit{Evil Twin} altera o significado da classe de cenário. Essas condições impedem estimar a eficácia em redes Wi-Fi públicas.
+
+\section{Como testar a explicação em novas coletas}
+
+O passo seguinte é avaliar separadamente a repetição do mesmo fenômeno e a mudança de cenário. Para isso, um novo estudo deveria reservar sessões completas antes do ajuste e reunir, em cada protocolo, mensagens legítimas e falsificadas verificadas por uma fonte independente. A separação deve ocorrer antes da construção dos históricos para impedir que uma janela use registros de duas partições.
+
+No DNS, o padrão de cinco campos identificado nesta pesquisa pode ser fixado previamente como controle. Um contraste informativo reuniria respostas com o mesmo padrão e autenticidade distinta, além de respostas de mesma autenticidade com padrões diferentes. No ARP, o contraste correspondente incluiria mudanças autorizadas e indevidas de vínculo. Comparar regras e modelos nessas condições, sob o mesmo limite de alarmes entre mensagens legítimas, permitiria verificar se a informação aprendida continua útil quando as regularidades da coleta deixam de coincidir com a classe.

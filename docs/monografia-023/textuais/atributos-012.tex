@@ -1,0 +1,60 @@
+\chapter{O que as respostas acrescentam às contagens de tráfego?}
+\label{cap:atributos012}
+
+\section{Do mecanismo observado à escolha dos atributos}
+Duas respostas recebidas no mesmo segundo têm o mesmo histórico de contagens. O capítulo~\ref{cap:recuperacao011} mostrou que elas podem ter anotações distintas. Para avaliar a informação adicional, compararam-se as contagens anteriores com atributos disponíveis na chegada de cada resposta da exportação Att21 do AWID3 \cite{awid3}. O objetivo desta etapa foi medir ambiguidades na representação.
+
+\subsection{ARP e histórico das associações}
+Um receptor ARP pode atualizar uma associação IPv4 e MAC já conhecida ao processar os campos do remetente \cite{arp}. Se aceitar uma associação indevida, o receptor pode encaminhar quadros ao equipamento errado. A captura registra o anúncio observado. Para saber se o receptor alterou a tabela e se o novo vínculo era indevido, seriam necessários registros independentes. Sondagens, anúncios legítimos e reatribuições exigem cuidado \cite{conflito5227}.
+
+\citeonline[p.~7--8, algoritmo 2]{yang2025} estudam contagens distintas de endereços nos dois sentidos em janelas temporais. Adotou-se uma janela fixa de 60 segundos anteriores, independente da duração anotada do cenário. Para cada IPv4 de remetente $i$, seja $M_i$ o conjunto de endereços MAC observados nesse intervalo em pedidos ou respostas ARP elegíveis. Calcularam-se A06, maior cardinalidade de $M_i$, A07, quantidade de endereços $i$ com pelo menos dois MAC, e A08, maior quantidade de IPv4 distintos por MAC.
+
+Duas variáveis binárias locais comparam o par atual $(i,m)$ com o histórico. A primeira indica se $m$ já pertence a $M_i$. A segunda indica se há algum elemento de $M_i$ distinto de $m$. Ambas podem ser verdadeiras. Se o par atual é inválido, ambas ficam ausentes. Para um par válido, um histórico vazio gera dois zeros, que significam ausência de observação anterior. A associação em si não integra o vetor.
+
+O perfil aceita Ethernet e IPv4 com tamanhos de seis e quatro octetos, MAC individual não nulo e IPv4 diferente de zero, multicast e difusão limitada. Entre 314.482 indicadores ARP, 314.453 pares passaram e 29 ficaram fora da construção do histórico. A primeira execução recusou a grafia hexadecimal de IPv4 com oito dígitos. Corrigiu-se a validação, acrescentou-se um teste e repetiu-se o lote completo. Usaram-se somente as saídas corrigidas da edição 012b.
+
+\subsection{DNS e estrutura declarada da resposta}
+Uma resposta forjada aceita como correspondente a uma consulta pode induzir uma resolução incorreta. A aceitação e o eventual efeito sobre o cache são estados do resolvedor. \citeonline[p.~2--3]{jin2019} estudam pares de mensagens e contexto de resolução. A verificação da correspondência exige, entre outros campos, o tipo e a classe da pergunta \cite[seção~9.1]{resolver5452}. Essas colunas faltam na exportação. A resolução de um segundo limita ainda a análise de latência. Por isso não se atribuíram valores aos indicadores transacionais D03, D04 e D05.
+
+Como alternativa observável, usaram-se quatro contagens declaradas no cabeçalho DNS e o indicador de resposta autoritativa \cite[seção~4.1.1]{dns}. QD conta perguntas, AN conta registros na seção de resposta, NS conta registros na seção de autoridade e AR conta registros adicionais. AA é a declaração de autoridade do emissor. AN pode incluir registros de vários tipos. AA não autentica a origem. A escolha conjunta desses cinco campos constitui uma hipótese deste trabalho. Aceitaram-se apenas escalares inteiros de 0 a 65.535 para as contagens e 0 ou 1 para AA. Valores ausentes e listas não foram convertidos em zero.
+
+\citeonline[p.~10]{kozlenko2020} discutem informações do cabeçalho IP na detecção de falsificação DNS. O seminário ocorreu em 2019 e o depósito em 2020. Como análise de sensibilidade, definiu-se D07 como o máximo de valores distintos de TTL IPv4 por origem de resposta DNS nos 60 segundos anteriores. Esse campo pode variar com o caminho \cite{ip791}. Ele não informa o número exato de saltos nem a duração de um registro no cache DNS. Encontraram-se 4.687 pares de origem e TTL válidos entre 4.699 respostas. Um máximo sem observações ficou ausente.
+
+\section{Controle de tempo e referência}
+Repetiram-se os cortes aos 374 e 498 segundos e a espera de 65 segundos por trecho. Para cada resposta no segundo $t$, contaram-se pedidos e respostas do protocolo em $[t-5,t)$. A história das associações e do TTL cobre $[t-60,t)$. O processamento acumula o segundo atual separadamente e reinicia o estado em cada corte. Somente os campos da própria resposta participam de sua descrição local. Identificadores são usados em memória para construir conjuntos ou conferir chaves, seguindo a preocupação com memorização de \citeonline[p.~4]{selecao2022}.
+
+A extração não selecionou a coluna de classe. A conferência posterior associou cada vetor à tabela 011 por parte, ordinal lógico, índice da mensagem e protocolo. As quatro colunas de vínculo ficaram fora dos preditores. Preservaram-se as respostas com campos ausentes, comparando cada variante com o controle nas mesmas linhas elegíveis. A cobertura refere-se às respostas exportadas após as esperas. Não se estabeleceu a captura de todo o tráfego da rede.
+
+\section{Resultados descritivos}
+\begin{table}[htbp]
+\centering
+\caption{Divergências mínimas antes e depois de acrescentar os atributos locais}
+\label{tab:adicionais012}
+\small
+\begin{tabular}{llrrrr}
+\hline
+Alvo & Trecho & Respostas & Volume & Ampliado & Vetores distintos\\
+\hline
+DNS & Inicial & 1.464 & 24 & 3 & 598\\
+DNS & Intermediário & 1.275 & 26 & 12 & 197\\
+DNS & Final & 529 & 36 & 3 & 110\\
+ARP & Inicial & 74 & 6 & 5 & 30\\
+ARP & Intermediário & 77.649 & 16 & 15 & 120\\
+ARP & Final & 111.543 & 6 & 4 & 122\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.94\linewidth}
+\footnotesize
+Fonte: elaboração própria. Volume usa as duas contagens anteriores. Ampliado acrescenta os cinco campos DNS ou os dois indicadores ARP locais. As duas colunas medem $D_{\min}$ por trecho, definido no capítulo~\ref{cap:recuperacao011}. A última conta vetores ampliados distintos.
+\end{minipage}
+\end{table}
+
+Os atributos locais cobriram 3.268 de 3.268 respostas DNS e 189.266 de 189.266 ARP após as esperas. Os históricos globais cobriram todas as respostas ARP e 3.262 DNS. D07 ficou ausente em seis respostas normais iniciais. Nas linhas comuns, acrescentar apenas os históricos globais ao volume manteve os seis mínimos originais. No trecho inicial DNS, o número de respostas de cenário que compartilham vetor com normais caiu de 26 para três entre 28. Em ARP, caiu de seis para cinco entre seis.
+
+A análise posterior por campo mostrou que acrescentar somente AN ao volume produziu mínimos de 16, 14 e três em DNS. Em ARP, acrescentar apenas a recorrência do par produziu os mesmos mínimos que os dois indicadores locais em conjunto. Esses resultados geram hipóteses de comparação futura. Nenhum campo foi escolhido por desempenho em teste.
+
+\section{Por que uma redução da ambiguidade não basta}
+O espaço de vetores aumentou. No DNS inicial, o número de vetores distintos passou de 137 para 598 e 291 destes últimos ocorreram uma vez. Nenhuma resposta dos dois trechos posteriores repetiu exatamente um vetor ampliado inicial em qualquer protocolo. O próprio volume já tinha pouca repetição. Retirando o volume, os campos locais apresentaram combinações já vistas em 1.270 de 1.275 e 528 de 529 respostas DNS, e em 74.670 de 77.649 e 108.386 de 111.543 respostas ARP, respectivamente.
+
+A coincidência exata é um diagnóstico de mudança de distribuição. Um modelo pode generalizar para vetores novos. Recomenda-se comparar volume isolado, campos locais isolados e a combinação nas mesmas respostas, começando por DNS. Em ARP, o suporte inicial de apenas seis respostas de cenário limita a análise. A projeção por componentes principais e o PCAD da edição 010 dizem respeito às duas contagens originais. O piloto posterior ajustou as transformações no treino e avaliou a concordância com as anotações, conforme o capítulo~\ref{cap:discussao019}.

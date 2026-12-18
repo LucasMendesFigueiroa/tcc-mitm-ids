@@ -1,0 +1,18 @@
+\chapter{Verificação do relógio de reprodução}
+\label{ap:relogio005}
+
+A edição 005 acrescentou sete testes de reprodução em memória aos 81 casos da edição anterior. Os 88 testes passaram com Python 3.12.16. O comando de verificação, executado no repositório interno, foi \texttt{python -X utf8 -S -B -m unittest discover -s tests}. Os casos do relógio estão em \texttt{tests/test\_c10.py}. A execução utiliza eventos fictícios já interpretados pelo programa. O ensaio isola o agendamento das decisões e não mede o custo da leitura de pacotes.
+
+\section{Referência e resultado}
+Para cada fechamento em $e$, o cálculo em lote recebeu o prefixo dos eventos disponíveis antes de $e$. A reprodução percorreu os eventos uma única vez, em ordem, e fechou janelas mesmo sem chegada de novos eventos. Os dois caminhos usaram as mesmas funções de extração e decisão. Esse desenho verifica a equivalência temporal. Os valores calculados à mão no Apêndice~\ref{ap:ensaios004} servem de controle para o conteúdo das funções.
+
+Em uma sessão de 70,5 segundos, a primeira janela de cinco segundos terminou em 5 segundos. Com passo de um segundo, houve 66 fechamentos até 70 segundos e uma sobra de meio segundo. Um evento nessa sobra foi contabilizado sem forçar outra janela. No fechamento em 65 segundos havia sete eventos, com indícios nos dois protocolos. A fração de respostas ARP ordinárias sem pedido correspondente foi $1/2$. A fração de respostas DNS comparáveis que divergiam da primeira foi $1/3$.
+
+O ensaio de empate colocou dois eventos no instante de 65 segundos. A janela $[60,65)$ excluiu ambos. Os cinco fechamentos seguintes incluíram os dois, inclusive o de 70 segundos, pois a janela $[65,70)$ inclui o limite esquerdo. A expectativa inicial de exclusão nesse último fechamento foi corrigida no teste. O primeiro fechamento posterior que excluiu ambos ocorreu em 71 segundos.
+
+O relógio distingue silêncio observado de cobertura insuficiente. No exemplo vazio com cobertura contínua, os dois controles se abstiveram até completar o histórico exigido de 62 segundos. Depois disso, nenhum emitiu alerta. Na sessão marcada sem cobertura, ambos se abstiveram. A execução recusou esquema incompatível, mistura de sessões, ordem temporal inválida e excesso de capacidade da memória.
+
+\section{Verificação adicional e limites}
+Trinta séries fictícias com 75 eventos cada, geradas com semente 5, variaram a origem do relógio e os instantes de disponibilidade. Cada série produziu 131 fechamentos. Nessas 3.930 janelas adicionais e nas 66 do exemplo de referência, coincidiram as contagens, os motivos de ausência e as decisões do lote e da reprodução. A tolerância absoluta prevista para atributos reais foi de $10^{-6}$. A verificação adicional exigiu igualdade exata. A mudança de instantes exercitou somente o relógio, sem reconstruir transações.
+
+A verificação real ainda depende da definição das partições, de métodos congelados, de um perfil de cobertura por intervalo e do registro das decisões antes de consultar as referências. Permanecem sem medição o tempo de processamento, o tamanho das filas, a vazão, a memória e as perdas em diferentes velocidades. Os ensaios não demonstram desempenho em tempo real.

@@ -1,0 +1,38 @@
+\chapter{Quais informações sustentam as regras e os modelos?}
+\label{cap:campos008}
+
+Uma comparação temporal pode favorecer o método que se abstém nos casos mais difíceis. Para estimar o alcance das regras antes de qualquer ajuste, confrontaram-se as contagens de campos da matriz C02 com as classes e operações de C04 nas 54 partes da exportação do cenário Att21 do AWID3. O universo abrange 2.668.567 linhas. A presença de um valor exportado não garante sua validade nem a recuperação da mensagem completa.
+
+\section{Limites de cobertura em DNS}
+
+Entre 11.781 indicadores de DNS, a auditoria distinguiu 4.699 respostas com QR igual a 1. Para uma regra que exige o campo $f$, sejam $R_i$ as respostas e $F_i$ as linhas com esse campo na parte $i$. Há no máximo $\min(R_i,F_i)$ respostas com o campo naquela parte. A soma desses limites fornece um teto de cobertura. As contagens marginais não revelam quantas respostas realmente satisfazem o requisito.
+
+\begin{table}[htbp]
+\centering
+\caption{Limites por campo para as 4.699 respostas DNS do AWID3}
+\label{tab:limitescampos008}
+\small
+\begin{tabular}{lrrr}
+\hline
+Campo exigido & Linhas com valor & Teto de respostas & Cobertura máxima\\
+\hline
+Endereço IPv4 (A) & 4.040 & 4.028 & 85,72\%\\
+Tempo de vida (TTL) & 4.451 & 4.435 & 94,38\%\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.96\linewidth}
+\footnotesize
+Fonte: elaboração própria. Contagens de \texttt{dns.a} e \texttt{dns.resp.ttl} em C02 e soma das duas classes de resposta por parte em C04, execução 001.
+\end{minipage}
+\end{table}
+
+Assim, pelo menos 671 respostas ficam fora de uma regra que exige endereço IPv4 e pelo menos 264 ficam fora de uma regra que exige TTL. Os dois conjuntos podem se sobrepor. Uma resposta legítima pode não conter registro A. Sua ausência isolada não indica falsificação.
+
+\citeonline[p.~2--3]{jin2019} propõem examinar pares de consulta e resposta. Em todas as partes faltam colunas de tipo e classe da pergunta e de indicação de truncamento. A associação entre registros de recurso permanece indeterminada. Regras que exigem essas informações devem se abster quando o vínculo não puder ser demonstrado.
+
+\section{Entradas admissíveis e risco de memorização}
+
+Em ARP, a operação e cada um dos quatro campos de endereço tiveram 314.482 ocorrências individuais. Antes de contar quantos endereços de enlace anunciam um mesmo endereço de rede, como estudam \citeonline[p.~8]{yang2025}, será necessário conferir a presença conjunta e a validade dos pares em cada linha.
+
+Para um estudo temporal, os primeiros candidatos são contagens de pedidos e respostas por protocolo em intervalos anteriores com cobertura demonstrada. A resolução aparente de um segundo limita a análise de latências. Endereços brutos, arquivo, número do quadro e horário absoluto devem ficar fora dos vetores, pelo risco de memorizar a coleta discutido por \citeonline[p.~4]{selecao2022}. Cada método deverá informar sua cobertura por classe e ser comparado aos demais também nas mesmas respostas elegíveis.

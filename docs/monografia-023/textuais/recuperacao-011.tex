@@ -1,0 +1,71 @@
+\chapter{Recuperação e viabilidade dos rótulos por resposta}
+\label{cap:recuperacao011}
+
+\section{De onde vem a classe de cada resposta}
+Executou-se o procedimento proposto no capítulo~\ref{cap:rotulos010} nas 54 partes da exportação de Att21 do AWID3 \cite{awid3}. O estudo de viabilidade distingue a anotação do cenário, recuperada nesta etapa, da autenticidade da mensagem, que permanece desconhecida. A unidade observável é uma linha exportada com indicador escalar de resposta. A ausência de uma referência independente impede classificar a falsificação de cada mensagem.
+
+O leitor verificou tamanho e SHA-256 de cada parte antes de ler o conteúdo. Após validar o cabeçalho e a largura de 254 colunas, recuperou a coluna \texttt{Label} da própria linha. As categorias publicadas \texttt{Normal} e \texttt{Website\_spoofing} foram representadas por normal e cenário. A classe ficou separada dos atributos. A chave compõe-se de identificador da parte, ordinal lógico, índice da mensagem exportada e protocolo. A conferência com C03 exigiu também o mesmo número de quadro declarado, origem, tempo relativo e indicador. Nenhuma classe foi transferida ao PCAP.
+
+Os 2.668.567 registros incluem 2.342.304 sem indicador dos protocolos, 7.281 solicitações, 98 indicações DNS sem direção inequívoca e 318.884 respostas. As 98 indicações permaneceram fora dos alvos. A segunda leitura da tabela de classes confirmou a correspondência unívoca com as respostas de C03, as contagens por classe, protocolo e parte de C04 e quatro exemplos anteriores. A conferência atesta a recuperação da anotação. A coluna reservada à autenticidade permaneceu vazia em todas as linhas.
+
+\begin{table}[htbp]
+\centering
+\caption{Anotações recuperadas por resposta exportada de Att21}
+\label{tab:classes011}
+\begin{tabular}{lrrr}
+\hline
+Protocolo e indicador & Normal & Cenário & Total\\
+\hline
+DNS, QR igual a 1 & 2.093 & 2.606 & 4.699\\
+ARP, operação 2 & 134 & 314.051 & 314.185\\
+\hline
+Total & 2.227 & 316.657 & 318.884\\
+\hline
+\end{tabular}
+\par\smallskip
+{\footnotesize Fonte: elaboração própria a partir da exportação CSV do AWID3.}
+\end{table}
+
+\section{Suporte temporal e ambiguidade dos atributos}
+Retomaram-se os três trechos exploratórios do capítulo~\ref{cap:pca010}, com cortes aos 374 e 498 segundos e espera de 65 segundos por trecho. O histórico reinicia a cada corte. As esperas retiram desta análise 1.431 respostas DNS e 124.919 ARP, preservadas na tabela integral. Os trechos já foram examinados e pertencem à mesma sessão. A continuidade entre as partes impede tratá-las como repetições independentes.
+
+Para cada resposta do protocolo no segundo $t$, o vetor $x$ contém as contagens de solicitações e respostas desse protocolo nos cinco segundos completos anteriores, em $[t-5,t)$. Diz-se que um par de contagens é misto quando ocorre nas duas classes no trecho. Esta definição se aplica aos vetores e difere da classificação de partes de arquivo do capítulo anterior sobre rótulos.
+
+\begin{table}[htbp]
+\centering
+\caption{Suporte por trecho e respostas com vetor também observado na outra classe}
+\label{tab:suporte011}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+ & & \multicolumn{2}{c}{Respostas} & \multicolumn{2}{c}{Em vetor misto} & \\
+Alvo & Trecho & Normal & Cenário & Normal & Cenário & $D_{\min}$\\
+\hline
+DNS & Inicial & 1.436 & 28 & 225 & 26 & 24\\
+DNS & Intermediário & 34 & 1.241 & 33 & 274 & 26\\
+DNS & Final & 86 & 443 & 51 & 189 & 36\\
+ARP & Inicial & 68 & 6 & 24 & 6 & 6\\
+ARP & Intermediário & 16 & 77.633 & 16 & 17.623 & 16\\
+ARP & Final & 6 & 111.537 & 6 & 10.085 & 6\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.94\linewidth}
+\footnotesize
+Fonte: elaboração própria. As duas colunas centrais de vetores mistos contam respostas, não vetores distintos. $D_{\min}$ conta as divergências inevitáveis para uma função determinística dos dois atributos que sempre emite uma classe.
+\end{minipage}
+\end{table}
+
+Se $n_0(x)$ e $n_1(x)$ são as frequências de cada anotação para o mesmo $x$, uma função determinística que usa somente $x$ escolhe a mesma classe para todas as suas ocorrências. Mesmo conhecendo as frequências do próprio trecho, ela diverge em pelo menos
+\[
+ D_{\min}=\sum_x \min\{n_0(x),n_1(x)\}
+\]
+respostas. Trata-se de uma propriedade descritiva dos atributos observados. Esse limite não estima erro futuro. No trecho inicial do DNS, 26 das 28 respostas de cenário partilham o vetor com respostas normais, e a soma das menores frequências é 24. Para ARP, as seis respostas iniciais de cenário apresentam esse conflito. Uma projeção por PCA ou uma árvore mais profunda continuará a receber entradas idênticas nesses casos.
+
+\section{Confronto com os controles definidos anteriormente}
+Na sessão integral, o critério de mais respostas que solicitações nos cinco segundos anteriores sinalizou 228 normais e 688 de cenário em DNS, além de 63 normais e 313.790 de cenário em ARP. Os números respeitam os limites estabelecidos com as tabelas agregadas. O desbalanceamento é especialmente importante no ARP, em que uma decisão constante de cenário coincidiria com 314.051 das 314.185 anotações e perderia todas as normais.
+
+Neste trabalho, PCAD designa a detecção de anomalias por PCA com o erro de reconstrução do capítulo~\ref{cap:pca010}. É uma convenção local. Preservaram-se os parâmetros iniciais e o critério estrito de excedência. O PCAD sinalizou, no DNS, 67 normais e duas de cenário no início, duas normais e 136 de cenário no trecho intermediário e nenhuma no final. Em ARP sinalizou três normais no início e todas as respostas nos dois trechos seguintes. A leitura independente por histogramas confirmou as contagens. As duas expressões equivalentes para o resíduo diferiram no percentil DNS em cerca de $1{,}11\times10^{-16}$. Usar a mesma expressão na referência e nas observações preservou os sete empates DNS do trecho inicial.
+
+\section{Decisão para o estudo de aprendizado}
+A recuperação viabiliza estudar a concordância com a anotação. O número de linhas superestima a diversidade disponível. No início há apenas 137 pares distintos no DNS e 22 no ARP. Recomenda-se primeiro revisar quais atributos adicionais, observáveis no instante da decisão, podem distinguir respostas que partilham o mesmo vetor. Excluir classe, arquivo, posição, tempo absoluto e identificadores como preditores. A comparação futura deve preservar os controles originais e separar a especificação do protocolo da avaliação. Na ausência de sessões independentes, o alcance possível é temporal e exploratório. Não se ajustou classificador supervisionado nesta etapa. O WPA3 permaneceu reservado.

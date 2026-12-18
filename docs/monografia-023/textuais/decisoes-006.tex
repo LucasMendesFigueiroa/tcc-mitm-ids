@@ -1,0 +1,63 @@
+\chapter{Decisões metodológicas para o estudo exploratório}
+\label{cap:decisoes006}
+
+O estudo adota como hipótese de trabalho que regras com histórico e modelos de aprendizado podem diferir na concordância com as anotações dos autores, mesmo entre respostas de um único protocolo. A escolha desse desfecho permite definir o que comparar antes de observar qualquer previsão. Sua adoção como reformulação dos objetivos acadêmicos depende de revisão pela orientação. Este capítulo apresenta o desenho e uma análise de viabilidade com dados agregados.
+
+Foram selecionados dez trabalhos do acervo local por tratarem da construção das duas bases, da escolha de controles, da separação das sessões, dos modelos candidatos ou da calibração. Trata-se de uma seleção dirigida. As páginas citadas a seguir correspondem à ordem das folhas dos arquivos PDF, contando a primeira como 1.
+
+\section{Por que começar pelo DNS do AWID3}
+
+O cenário \textit{Website\_spoofing} do AWID3 reúne intervenções em ARP e DNS \cite[p.~4]{awid3}. Se uma mensagem recebeu a classe do cenário, isso ainda deixa em aberto qual intervenção ocorreu naquele instante. A análise distinguirá a operação ARP e o sentido da mensagem DNS antes de comparar as classes. A Tabela~\ref{tab:respostas005} mostra que há respostas das duas classes em ambos os protocolos do AWID3. O DNS oferece 2.093 respostas normais, ante 134 em ARP. Essa diferença justifica a ordem da investigação.
+
+No WPA3, os autores descrevem anotação temporal e uma etapa de ARP no cenário DNS \cite[p.~4--5 e 11]{wpa3}. A auditoria identificou 7.058 registros normais entre os extremos temporais da classe de cenário no arquivo DNS. Além disso, as respostas ARP anotadas como normais vêm justamente desse arquivo. Não se inferirá autenticidade pelo intervalo ou pela origem do arquivo. A avaliação externa permanece suspensa. O conjunto já foi examinado para fins de auditoria e essa exposição deve ser informada em qualquer trabalho posterior.
+
+\section{O limite que a quantidade de respostas impõe}
+
+O plano original considera um orçamento de 1\% para a taxa de falsos positivos. Para saber se a escala faz sentido por resposta, considere apenas a discordância com a classe normal publicada. Se $N_0$ respostas dessa classe recebem uma decisão e $k$ delas são classificadas como cenário, a proporção de discordância é $k/N_0$. Um erro adicional altera a porcentagem em $100/N_0$ pontos percentuais. Sem respostas normais decididas, a proporção é indefinida. A cobertura deve ser informada sobre todas as respostas elegíveis para tornar visível qualquer redução do denominador por abstenção.
+
+Para distinguir zero de uma discordância sem saltar acima de 1\%, são necessárias pelo menos 100 respostas normais decididas. Se essa resolução for desejada tanto na validação quanto no teste, os dois conjuntos disjuntos precisam reunir ao menos 200 respostas normais. Esse limite é aritmético. Ele não assegura precisão estatística nem independência.
+
+\begin{table}[htbp]
+\centering
+\caption{Resolução da discordância sobre respostas de classe normal no AWID3}
+\label{tab:resolucao006}
+\small
+\begin{tabular}{lrrr}
+\hline
+Protocolo & Normais & Passo no total (p.p.) & Limite de 200\\
+\hline
+ARP & 134 & 0,746 & Insuficiente\\
+DNS & 2.093 & 0,048 & Possível em número\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.95\linewidth}
+\footnotesize
+Fonte: elaboração própria a partir da Tabela~\ref{tab:respostas005}. O passo no total usa todas as respostas normais como denominador hipotético. Este cálculo antecedeu a divisão temporal do piloto.
+\end{minipage}
+\end{table}
+
+Mesmo se todas as 134 respostas ARP normais fossem destinadas à validação e ao teste, o menor conjunto teria no máximo 67. Nele, uma única discordância corresponderia a pelo menos $100/67 \simeq 1{,}493$ ponto percentual. Com menos de 100 respostas, apenas zero discordâncias satisfaz o teto empírico de 1\%. Um resultado de zero nessa amostra não comprova uma taxa populacional inferior a 1\%.
+
+Decidiu-se manter o orçamento como análise secundária de resolução para respostas. Serão priorizadas a matriz de contagens, a concordância por classe, a cobertura e as abstenções. Em DNS, a suficiência aritmética do total ainda depende de quantas respostas restarão por grupo. Para janelas e episódios, será preciso recalcular os denominadores na respectiva unidade. A conclusão sobre 134 respostas não se transfere automaticamente para essas unidades.
+
+\section{Como impedir que o método reconheça a coleta}
+
+\citeonline[p.~10 e 12]{natkaniec2023} distinguem sessões de gravação no AWID e usam conjuntos diferentes para construção e avaliação de uma rede convolucional. No recorte inicial, os 54 fragmentos físicos do AWID3 provêm de uma exportação. Seria incorreto tratá-los como 54 sessões. A primeira verificação será procurar evidência de grupos separáveis, preservando cópias, vistas correlatas e o histórico necessário ao cálculo de cada atributo. Sem essa evidência, o contraste entre sessões fica impedido.
+
+\citeonline[p.~4]{selecao2022} explicam como identificadores de equipamento permitem memorizar a origem dos exemplos. Por isso, endereços brutos, identificadores de arquivo, rótulos, ordinais e horário absoluto ficarão fora dos vetores. A reconstrução de estado pode usar identificadores internamente para calcular relações. A comparação principal utilizará os mesmos exemplos e a mesma informação disponível até o instante da decisão. Os resultados na população comum serão acompanhados da cobertura de cada método na população completa.
+
+\section{Quais regras e modelos merecem comparação}
+
+Para DNS, \citeonline[p.~2--3]{jin2019} propõem analisar pares de consulta e resposta. A exportação local carece de tipo e classe da pergunta. Quando a associação depender desses campos, a regra deverá se abster. Uma resposta de classe normal sem consulta recuperável ainda pode entrar na descrição das classes. Ela não se torna, por esse motivo, evidência de uma transação legítima.
+
+Para ARP, \citeonline[p.~8 e 12]{yang2025} estudam associações entre endereços, frequência, intervalos e múltiplos tamanhos de janela em outra coleta. A escolha local é comparar a contagem de anunciantes por endereço com uma regra que considera mudanças autorizadas e a presença de solicitação compatível. A interpretação depende dos campos e do histórico disponíveis. Os tempos do estudo citado não são parâmetros calibrados para as bases deste trabalho.
+
+A ordem proposta para comparação começa com a classe constante, as regras por protocolo, a regressão logística e a árvore de decisão. Na etapa seguinte, Random Forest e XGBoost têm precedente em classificação de tráfego IoT com classes ARP e DNS \cite[p.~4--7]{conjunto}. LightGBM permite verificar outra estratégia de construção de árvores, avaliada em ataques Wi-Fi diferentes dos alvos deste trabalho \cite[p.~29 e 31]{transferencia2025}. Esses estudos justificam candidatos, sem estabelecer uma ordem de desempenho local.
+
+A LSTM de \citeonline[p.~4--5 e 10]{woodbridge2016} aprende sequências de caracteres de domínios. A rede de \citeonline[p.~12--13]{natkaniec2023} trata características de tráfego WLAN. Neste estudo, a LSTM e a 1D-CNN são hipóteses sobre sequências de vetores temporais. Para dez vetores separados por cinco segundos e uma dependência de 62 segundos por vetor, o alcance mínimo previsto é de $9 \times 5 + 62 = 107$ segundos. Será preciso verificar continuidade e comparar também os métodos tabulares nos mesmos instantes finais. Sem sequências elegíveis, o braço temporal ficará sem resultado experimental.
+
+\section{Decisão de continuidade}
+\citeonline[p.~2 e 4--6]{singhal2026} reservam a validação para ajustar o limiar sob um custo de omissão em redes médicas. Adota-se aqui o princípio de separar escolha e avaliação. A função de custo, a meta de erro e o valor do limiar daquele estudo pertencem a outra aplicação.
+
+A comparação entre sessões exige documentação de origem, cobertura das duas classes e controle da dependência dos históricos. Na ausência de repetições comprovadas do mesmo fenômeno, adotaram-se dois contrastes exploratórios. O primeiro examina trechos sucessivos de Att21 e o segundo aplica os modelos DNS a outra captura, com significado distinto da classe de cenário.

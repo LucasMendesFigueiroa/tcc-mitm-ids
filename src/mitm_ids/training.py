@@ -50,11 +50,13 @@ def _samples(rows, columns, length):
                              row.label)
 
 
-def prepare(rows, protocol):
+def prepare(rows, protocol, *, origins_ms=None, common=False):
     """Check synthetic metadata first. Reserved rows contribute no labels or features.
 
     C05 isolation is a prerequisite outside this contract. No imputation on missing
     values in this fixture. Each group represents one isolated timeline.
+    Supply group origins to sample a 5 s grid from dense eligible rows. Missing
+    instants stay missing. common restricts tabular inputs to sequence endpoints.
     """
     if protocol not in ALLOWED:
         raise ValueError("unknown protocol")
@@ -72,6 +74,12 @@ def prepare(rows, protocol):
         if type(r.end_ms) is not int or r.end_ms < 0 or (r.group, r.end_ms) in times:
             raise ValueError("invalid or duplicate instant")
         times.add((r.group, r.end_ms))
+        if origins_ms is not None:
+            origin = origins_ms.get(r.group)
+            if type(origin) is not int or not 0 <= origin <= r.end_ms:
+                raise ValueError("invalid group origin")
+            if (r.end_ms - origin) % 5000:
+                continue
         if not r.values or not set(r.values) <= ALLOWED[protocol]:
             raise ValueError("disallowed feature")
         schema = tuple(sorted(r.values))
@@ -87,8 +95,13 @@ def prepare(rows, protocol):
         records.sort(key=lambda r: (r.group, r.end_ms))
 
     plans = {}
-    for names, length in ((TABULAR, 1), (TEMPORAL, 10)):
+    for names, length in ((TEMPORAL, 10), (TABULAR, 1)):
         train, valid = (tuple(_samples(dev[k], columns, length)) for k in ("train", "validation"))
+        if common and length == 1:
+            seq = plans[TEMPORAL[0]]
+            endpoints = {s.ids[-1] for split in (seq.train, seq.validation) for s in split}
+            train, valid = (tuple(s for s in split if s.ids[-1] in endpoints)
+                            for split in (train, valid))
         valid_support = all({s.target for s in split} == {0, 1} for split in (train, valid))
         reason = None if valid_support else "missing contiguous sequences or classes"
         for name in names:

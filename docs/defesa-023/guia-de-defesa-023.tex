@@ -1,0 +1,232 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern,microtype,booktabs,xcolor}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\definecolor{teal}{HTML}{006C68}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\begin{document}
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Como defender os resultados}
+\textit{Guia de ensaio para Lucas Mendes Figueiroa}
+A ideia central da defesa é que um modelo pode acertar a anotação de um cenário sem dispor da informação necessária para decidir se uma resposta específica foi falsificada. Mostre esse problema com um exemplo antes de apresentar os algoritmos.
+
+\textbf{\color{teal}Abertura sugerida  /  cerca de 40 segundos}
+
+{\small\leftskip=1em “Imagine que meu computador esteja conectado a um ponto de acesso que imita uma rede legítima. Quando peço o endereço de um site, ainda posso receber o endereço correto. Se o classificador reconhece que essa resposta faz parte do cenário de ataque, o que ele acertou? Essa pergunta motivou dois objetivos no meu TCC. Primeiro, verificar o que consigo demonstrar por pacote em ARP e DNS. Depois, comparar regras e modelos nas mesmas respostas, deixando claro o significado de cada acerto.”\par}
+
+\textbf{\color{teal}O que a banca precisa levar da apresentação}
+
+1. A auditoria identificou quais campos podem ser conferidos em cada fonte. Um campo repetido no CSV e na captura ajuda a verificar a exportação. A legitimidade depende de uma referência independente.
+
+2. A mesma configuração obteve 49,53\% e 99,36\% de acurácia balanceada em dois recortes. Mostre qual padrão explica essa diferença nos exemplos observados.
+
+3. Um alerta pode ser útil para triagem. Para estimar eficácia em operação, faltaram respostas com autenticidade confirmada e repetições independentes do mesmo fenômeno.
+
+\textbf{\color{teal}Um exemplo para explicar a acurácia balanceada}
+
+No final de Att21, a regra sinalizou todas as respostas ARP e o Random Forest ajustado não sinalizou nenhuma. Cada método acertou uma classe inteira e errou a outra. Os dois obtiveram 50\% de acurácia balanceada, com decisões opostas.
+
+\textbf{\color{teal}Como usar este guia}\par Ensaie a sequência da página 2. Use as páginas 3 a 5 para explicar as tabelas. Treine as perguntas das páginas 6 e 7 sem ler as respostas. A última página serve como ficha de consulta. O tempo sugerido é ajustável.
+
+\clearpage
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Roteiro para 12 minutos}
+\textit{Sugestão de ensaio. Confirme a duração prevista pela banca.}
+\begin{center}\small\textbf{O que mostrar e o que dizer}\par
+\setlength{\tabcolsep}{3pt}\begin{tabular}{p{0.155\linewidth}p{0.273\linewidth}p{0.482\linewidth}}\toprule
+Minutos & Visual & Mensagem oral\\\midrule
+0 a 1 & Consulta DNS & Um endereço correto pode circular no ataque.\\
+1 a 2 & Dois objetivos & Auditar cada pacote e comparar decisões.\\
+2 a 4 & Mapa dos dados & Explique treino, validação e aplicação externa.\\
+4 a 6 & Duas linhas de DNS & Mostre o padrão que acompanha a classe.\\
+6 a 8 & Duas vistas de ARP & Explique o limite da recuperação dos MAC.\\
+8 a 10 & Ensaio da LSTM & Isole a influência do volume de respostas.\\
+10 a 11 & Regra e modelo & Mostre acertos e custo em normais.\\
+11 a 12 & Conclusão & Responda aos objetivos e proponha o teste.\\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{\color{teal}Como desenhar o mapa dos dados}
+
+À esquerda, mostre Att21, a captura Website Spoofing do AWID3. Marque treino, validação e trecho final em ordem temporal. Explique que o estado recomeça em cada trecho e que os primeiros 65 segundos servem à formação do histórico.
+
+À direita, mostre dois destinos separados. Evil Twin é outro cenário do AWID3. Os CSVs ARP Spoofing e DNS Spoofing do WPA3 permitem contar alertas. O mesmo modelo de origem é aplicado sem ajuste no destino.
+
+\textbf{\color{teal}Transição para os resultados}
+
+{\small\leftskip=1em “Com os parâmetros fixos, posso observar o que muda quando a captura muda. Vou começar por uma comparação que parece excelente até examinarmos quais respostas foram sinalizadas.”\par}
+
+\textbf{\color{teal}Se o tempo mudar}\par Em oito minutos, preserve o exemplo inicial, a tabela DNS, um resultado de ARP e a conclusão. Reserve as redes e os hiperparâmetros para perguntas. Em quinze minutos, acrescente o cálculo da página 3 e a análise de sensibilidade da página 5.
+
+\clearpage
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Como explicar os 99,36\%}
+\textit{DNS  /  comece pelas contagens e apresente a porcentagem depois}
+Projete as duas linhas abaixo. Trata-se da regressão logística com cinco campos do cabeçalho. O limiar, aproximadamente 0,913217, veio da validação de Att21 e permaneceu fixo.
+
+\begin{center}\small\textbf{Respostas sinalizadas por classe}\par
+\setlength{\tabcolsep}{3pt}\begin{tabular}{p{0.282\linewidth}p{0.218\linewidth}p{0.228\linewidth}p{0.182\linewidth}}\toprule
+Captura & Cenário & Normal & AB\\\midrule
+Att21, final & 1 de 443 & 1 de 86 & 49,53\%\\
+Evil Twin & 159 de 161 & 2 de 4.441 & 99,36\%\\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{\color{teal}Fala sugerida}
+
+{\small\leftskip=1em “Na primeira linha, a regressão sinalizou apenas uma das 443 respostas de cenário. Na segunda, sinalizou 159 de 161. Quando examinei os cabeçalhos depois da avaliação, encontrei uma combinação que reproduziu todas as decisões nesses exemplos. Para reproduzir os alertas, bastava conferir cinco campos. Eu não precisava saber se o endereço devolvido estava correto.”\par}
+
+\textbf{\color{teal}Se pedirem o cálculo no quadro}
+
+A acurácia balanceada, ou AB, dá o mesmo peso às duas classes. Em Evil Twin, a taxa de acerto da classe de cenário é 159 / 161. Entre as normais, 4.439 de 4.441 ficaram sem sinalização. A média dessas duas frações, em porcentagem, é 99,36\%.
+
+O vetor QD, AN, NS, AR, AA vale (1, 1, 0, 0, 1). Há uma pergunta, um registro de resposta, nenhum registro de autoridade ou adicional e o bit de resposta autoritativa ativo. O emissor declara autoridade. Esse bit sozinho não autentica a resposta.
+
+\textbf{\color{teal}Se perguntarem se o modelo decorou a base}\par “O padrão explica as decisões observadas. A memorização não foi demonstrada. Para separar as explicações, eu testaria respostas com o mesmo cabeçalho e autenticidades diferentes em novas sessões.”
+
+{\footnotesize Onde conferir na monografia \textbullet{} Discussão dos resultados, tabela “Sinalizações da logística local com o limiar definido em Att21”. Com o corte de 0,5, a logística local obteve 96,10\% em Evil Twin.\par}
+
+\clearpage
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Como defender a auditoria ARP}
+\textit{A pergunta central é qual evidência liga uma linha a uma mensagem}
+Use um exemplo simples. Uma troca autorizada de equipamento pode alterar o MAC associado a um endereço IPv4. Observar a troca é suficiente para investigar. Para classificá-la como indevida, você precisa saber qual vínculo estava autorizado naquele instante.
+
+\begin{center}\small\textbf{O que foi possível observar no arquivo ARP Spoofing}\par
+\setlength{\tabcolsep}{3pt}\begin{tabular}{p{0.473\linewidth}p{0.209\linewidth}p{0.228\linewidth}}\toprule
+Indicador & CSV & Ethernet\\\midrule
+Respostas elegíveis & 556 & 376\\
+Janela com par indisponível & 556 & 47\\
+Outro MAC para o mesmo IPv4 & 1 & 374\\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{\color{teal}Fala sugerida}
+
+{\small\leftskip=1em “O CSV tinha 200 endereços abreviados, 194 em solicitações e seis em respostas. O final do endereço estava visível, mas não bastava para reconstruí-lo. Na Ethernet consegui recalcular vínculos para 376 respostas. Como as vistas têm coberturas diferentes, preservei as medições separadamente.”\par}
+
+\textbf{\color{teal}Se insistirem na correspondência entre as vistas}
+
+No rádio, número do quadro, tamanho e horário arredondado coincidiram nas 26.876 posições do CSV. O leitor não recuperou o cabeçalho ARP dessas posições. Na Ethernet, somente duas das 200 linhas abreviadas produziram candidatas únicas com a chave parcial. Nenhuma foi usada para preencher o CSV.
+
+A janela de 60 segundos usa solicitações e respostas anteriores ao segundo corrente. Um par indisponível na janela pode pertencer a outro IP. A diferença entre 1 e 374 não permite dizer que o CSV perdeu 373 ataques.
+
+\textbf{\color{teal}Se perguntarem por que os rótulos ficaram intactos}\par “Se eu corrigisse a classe usando o próprio conflito de MAC que o modelo recebe como atributo, o modelo poderia ser recompensado por repetir a minha regra. Mantive a anotação e registrei o que permaneceu desconhecido.”
+
+{\footnotesize Onde conferir \textbullet{} Tabela “Indicadores de vínculo no cenário ARP Spoofing do WPA3”. Yang et al. fundamentam as janelas. Halbouni et al. descrevem as vistas simultâneas.\par}
+
+\clearpage
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Por que a LSTM reagiu assim?}
+\textit{Mostre o que muda quando se altera uma entrada da rede}
+As redes foram ajustadas separadamente por protocolo. Cada uma recebe dez blocos consecutivos de cinco segundos. Em cada bloco há duas contagens, pedidos e respostas. Os modelos temporais não recebem MAC, IP, arquivo ou classe como entrada.
+
+\begin{center}\small\textbf{WPA3  /  respostas sinalizadas pela LSTM com semente 42}\par
+\setlength{\tabcolsep}{3pt}\begin{tabular}{p{0.51\linewidth}p{0.2\linewidth}p{0.2\linewidth}}\toprule
+Condição & ARP / 562 & DNS / 618\\\midrule
+Histórico observado & 544 & 0\\
+Pedidos fixados na média & 489 & 0\\
+Respostas fixadas na média & 1 & 0\\
+Ordem dos blocos invertida & 535 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{\color{teal}Fala sugerida}
+
+{\small\leftskip=1em “Usei cópias das entradas e mantive a rede fixa. Substituí a série de respostas pela referência do treino. Em ARP, as sinalizações caíram de 544 para uma. Isso mostra que, nesses exemplos, o modelo dependia fortemente dessa série. O ensaio não permite concluir que um alto volume prove falsificação.”\par}
+
+Fixar na média significa usar zero após a padronização de log(1 + contagem). É diferente de dizer que não houve tráfego. A ordem invertida mudou 17 decisões individuais, embora o total tenha caído apenas nove.
+
+\textbf{\color{teal}Por que o DNS ficou em zero?}
+
+O escore máximo foi 0,2693 na semente 42. Entre cinco inicializações, o maior foi 0,4668. O limiar era 0,5. A rede sinalizou 339 de 529 respostas DNS no fim de Att21. O resultado no WPA3 depende da distribuição das entradas e do limiar. A causa exata da diferença entre redes não foi isolada.
+
+\textbf{\color{teal}Se questionarem o tamanho da amostra}\par “As 618 respostas DNS do WPA3 correspondem a 31 sequências distintas. Contar decisões por resposta não cria centenas de sessões independentes.”
+
+\clearpage
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Perguntas sobre o método}
+\textit{Ensaie respostas de 20 a 30 segundos. Comece pela resposta direta.}
+\textbf{\color{teal}Por que usar rótulos que não comprovam uma fraude?}
+
+{\small\leftskip=1em “Eles permitem medir uma pergunta mais restrita. Posso verificar se o método reproduz a anotação dos autores. Para confirmar a mensagem, eu precisaria do vínculo autorizado em ARP ou da resposta esperada na visão do resolvedor em DNS.”\par}
+
+\textbf{\color{teal}Por que não dividir aleatoriamente os pacotes?}
+
+{\small\leftskip=1em “Respostas próximas podem compartilhar o mesmo histórico. Um sorteio pode colocar exemplos quase idênticos em treino e teste. Usei trechos cronológicos, reiniciei o estado e respeitei a espera inicial. Isso reduz a sobreposição, mas ainda são trechos da mesma captura.”\par}
+
+\textbf{\color{teal}Evil Twin foi um teste independente?}
+
+{\small\leftskip=1em “É uma captura diferente, com outro significado para a classe de cenário. A composição já havia sido examinada. O estudo mede transferência exploratória após uma mudança de cenário. Uma repetição independente exigiria outras sessões do mesmo fenômeno.”\par}
+
+\textbf{\color{teal}A busca de hiperparâmetros evitou o sobreajuste?}
+
+{\small\leftskip=1em “A escolha ficou na validação de origem e os parâmetros foram fixados antes da aplicação. Foram 2.160 avaliações em uma amostra da grade. Como a validação tinha só 34 normais DNS e 16 ARP, ainda há risco de especialização nesse trecho. A melhora não foi consistente depois.”\par}
+
+\textbf{\color{teal}Por que não equilibrar as classes do teste?}
+
+{\small\leftskip=1em “Usei pesos no treino, preservei a frequência observada na avaliação e apresentei as contagens por classe. Repetir exemplos raros não acrescentaria episódios independentes. No final de ARP havia só seis normais. Um único alerta muda a especificidade em 16,67 pontos percentuais.”\par}
+
+\textbf{\color{teal}Se perguntarem sobre significância}\par “Os resultados descrevem estes recortes. As respostas compartilham histórias e faltam sessões independentes para uma inferência populacional. As cinco sementes testam inicialização, não repetibilidade entre redes reais.”
+
+\clearpage
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Perguntas sobre os resultados}
+\textit{Ao explicar um resultado, identifique a unidade observada e a referência.}
+\textbf{\color{teal}A inteligência artificial venceu a regra?}
+
+{\small\leftskip=1em “Em 4.602 respostas de Evil Twin, a regressão de 50 segundos chegou a 53,04\% de AB e a regra de cinco segundos a 46,90\%. A regressão sinalizou 72 respostas de cenário e 1.441 normais a mais. O horizonte também mudou, então não consigo atribuir todo o ganho à arquitetura.”\par}
+
+\textbf{\color{teal}O PCAD passou no critério. Por que não escolhê-lo?}
+
+{\small\leftskip=1em “Ele ganhou da regra em AB sem sinalizar mais normais nos dois blocos DNS. Mas no final de Att21 ficou em silêncio, inclusive nas 443 respostas de cenário. Isso mostra por que eu preciso olhar a cobertura da classe de interesse junto com a média.”\par}
+
+\textbf{\color{teal}Por que não usar 100\% de sinalizações como sucesso?}
+
+{\small\leftskip=1em “Nos arquivos específicos do WPA3, todas as respostas elegíveis do respectivo protocolo têm classe de cenário. Uma regra que sinalizasse tudo chegaria a 100\%. Sem respostas normais ali, não consigo calcular a taxa de falsos positivos.”\par}
+
+\textbf{\color{teal}E as 567 respostas ARP normais do arquivo DNS?}
+
+{\small\leftskip=1em “Se eu as juntasse às do arquivo ARP, o arquivo de origem separaria as classes. O próprio cenário DNS também teve atividade ARP. Usar essas respostas como exemplos legítimos exigiria uma referência adicional.”\par}
+
+\textbf{\color{teal}Você demonstrou que o modelo não detecta ataques?}
+
+{\small\leftskip=1em “Não. Demonstrei que os resultados também são compatíveis com uma explicação mais simples, baseada em cabeçalhos e volumes. A evidência disponível não distingue completamente o reconhecimento do cenário da identificação de uma mensagem falsificada.”\par}
+
+\textbf{\color{teal}Como seu trabalho se relaciona com os artigos?}
+
+{\small\leftskip=1em “Chatzoglou e colaboradores descrevem os cenários do AWID3. Yang e colaboradores estudam atributos temporais de ARP. Khalid e colaboradores investigam transferência em outros ataques. A minha contribuição foi confrontar as decisões por resposta com o que as fontes disponíveis permitem confirmar.”\par}
+
+\textbf{\color{teal}Que experimento poderia mudar sua conclusão?}\par “Eu separaria novas sessões e compararia mensagens de autenticidade conhecida que compartilham o mesmo padrão de cabeçalho. Em ARP, incluiria mudanças autorizadas e indevidas. Fixaria antes o limite de alarmes em mensagens legítimas.”
+
+\clearpage
+{\small\color{teal}\textbf{UFOP \quad / \quad Lucas Mendes Figueiroa \hfill Guia de defesa 023 \quad / \quad 17 dez. 2026}}
+\section{Ficha para o último ensaio}
+\textit{Imprima esta página para revisar os pontos que mais geram confusão}
+\begin{center}\small\textbf{Qual é o denominador?}\par
+\setlength{\tabcolsep}{3pt}\begin{tabular}{p{0.291\linewidth}p{0.191\linewidth}p{0.428\linewidth}}\toprule
+Recorte & Respostas & Por que muda\\\midrule
+Evil Twin, comum & 4.602 & Exige cinco campos locais válidos.\\
+Evil Twin, volumes & 4.734 & Inclui 132 normais adicionais.\\
+WPA3, ARP comum & 556 & Exige o par atual interpretável.\\
+WPA3, ARP volumes & 562 & Inclui seis sem MAC completo.\\
+WPA3, DNS volumes & 618 & Dez das 628 ficaram na espera.\\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{\color{teal}Três cuidados de linguagem}
+
+Use “concordância com a classe publicada” ao citar a AB. Use “frequência de sinalizações” para o WPA3. Chame os alertas em respostas normais de “normais sinalizadas”. A legitimidade individual não foi certificada.
+
+Quando disser 159, identifique a contagem. Em um caso, são respostas de cenário sinalizadas pela regressão. Em outro, são linhas que concordaram com os campos recuperados na captura. A igualdade dos totais não prova que sejam as mesmas linhas.
+
+Ao falar de PCA, explique que ela transforma os atributos. No PCAD, o erro de reconstrução é usado para sinalizar desvios. No piloto, o limite veio do percentil 95 de treino.
+
+\textbf{\color{teal}Encerramento sugerido  /  cerca de 35 segundos}
+
+{\small\leftskip=1em “Meu primeiro resultado foi mostrar até onde é possível verificar cada mensagem. O segundo foi quantificar quais decisões os modelos tomam quando a captura muda. Uma configuração chegou a 99,36\% de concordância, e um padrão simples reproduziu suas decisões. A contribuição é indicar o que esse número sustenta e propor um teste que separe o reconhecimento do cenário da identificação de falsificações.”\par}
+
+\textbf{\color{teal}Teste de prontidão}\par Sem consultar as tabelas, explique por que 99,36\% não comprova eficácia, por que 50\% pode significar duas decisões opostas e qual evidência resolveria a dúvida em cada protocolo. Depois, cronometre uma apresentação completa.
+
+\end{document}

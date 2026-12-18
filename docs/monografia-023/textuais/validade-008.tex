@@ -1,0 +1,20 @@
+\chapter{O que uma comparação cronológica pode demonstrar}
+\label{cap:validade008}
+
+A pergunta do diagnóstico temporal é restrita. Se ajustarmos um método com a parte inicial de Att21, até que ponto suas decisões coincidirão com as anotações em respostas posteriores da mesma coleta? Uma regra e um modelo podem reproduzir a mesma regularidade do laboratório. A Figura~5 de \citeonline[p.~10]{awid3} ilustra esse risco. Para Att21, os autores focalizam a atividade ARP anômala de um único emissor. Essa figura não estabelece a autenticidade de cada resposta ARP ou DNS.
+
+\section{O precedente e a escolha local}
+
+\citeonline[p.~12, seções 4.2.1 a 4.2.3]{yang2025} separam os registros por amostragem estratificada e calculam as estatísticas de janela dentro de cada partição. Os autores reservam a validação por blocos, episódios ou avanço da origem temporal para trabalhos futuros. O princípio aproveitado aqui é isolar as observações antes de agregá-las. Avaliar trechos consecutivos em ordem de tempo é uma escolha exploratória deste trabalho.
+
+O protocolo proposto fixa os limites pelo relógio antes de examinar as classes de cada trecho. Se o último trecho não contiver respostas normais, a discordância nessa classe ficará indefinida. Mover o corte depois de conhecer a distribuição tornaria a escolha dependente dos rótulos. Qualquer alternativa sugerida pela inspeção deverá ser identificada como análise posterior. A auditoria anterior da coleta impede tratar esse exercício como teste inteiramente cego.
+
+\section{Como comparar regras e modelos}
+
+\citeonline[p.~4--5]{conjunto} descrevem balanceamento sintético em um estudo de tráfego IoT. Já \citeonline[p.~20]{natkaniec2023} discutem como a predominância de uma classe no teste afeta a acurácia. Para preservar a composição de cada trecho, este diagnóstico mantém as frequências observadas na validação e na avaliação final. Qualquer reamostragem futura ficará restrita ao treino.
+
+O confronto deve registrar, por protocolo e classe publicada, quantas respostas ambos os métodos classificam, quantas somente um classifica e quantas ficam sem decisão. Na parte comum, contar os casos em que apenas a regra coincide com a anotação e os casos em que apenas o modelo coincide. Onde um só método decidir, relatar sua concordância separadamente. Assim se identifica a parcela excluída da comparação direta. Sem suporte em ambas as classes, suspender a comparação binária correspondente.
+
+\section{Como interpretar uma mudança ao longo do tempo}
+
+\citeonline[p.~24]{yang2025} discutem como mudanças de dispositivos e perdas alteram as estatísticas ARP. \citeonline[p.~4 e 13]{singhal2026} ajustam o limiar na validação e reconhecem limitações do ajuste prévio em ambientes dinâmicos. Aqui, o limiar deverá permanecer fixo ao avaliar o trecho final. Uma queda na concordância total exige examinar separadamente a frequência de cada classe, a cobertura dos campos e a discordância dentro de cada classe. A variação dessas medidas, isoladamente, não demonstra mudança na relação entre os atributos e a autenticidade das mensagens.

@@ -1,0 +1,96 @@
+\section{Ajuste de hiperparâmetros e seleção de atributos}
+\label{sec:ajuste020}
+
+A variação observada entre capturas motivou uma pergunta adicional. Se o número de árvores, a profundidade, os pesos de classe e os atributos forem escolhidos pela concordância na validação de Att21, o ganho se mantém no trecho seguinte e em outro cenário? O estudo 020 retomou Random Forest (RF) e XGBoost com as mesmas respostas e classes originais do piloto. Como os blocos já haviam sido examinados, esta análise é retrospectiva.
+
+\subsection{Como se escolheram as configurações}
+
+O treino, a validação e o trecho final mantiveram os intervalos $[65,374)$, $[439,498)$ e $[563,623)$ em segundos relativos de Att21. A espera de 65 segundos após cada reinício manteve os históricos dentro de cada trecho. Seguindo a cautela de \citeonline[p.~4]{selecao2022} quanto à memorização de equipamentos, os identificadores permaneceram fora dos preditores. O conjunto completo corresponde aos atributos tabulares combinados do piloto. Inclui os volumes de pedidos e respostas nos cinco segundos completos anteriores e, para DNS, os cinco campos do cabeçalho. Para ARP, aos dois volumes somam-se os indicadores de ocorrência prévia do par e de outro MAC para o mesmo IPv4. A transformação $\log(1+x)$ e a padronização seguiram o piloto, com parâmetros calculados no treino.
+
+Compararam-se o conjunto completo e dois subconjuntos, cada qual com quatro dos sete atributos DNS ou dois dos quatro atributos ARP. Os dois critérios usaram apenas o treino.
+
+\begin{itemize}
+\item \textbf{Importância em Random Forest.} Uma floresta de 500 árvores, profundidade máxima 5, mínimo de duas observações por folha e pesos balanceados ordenou os atributos pela redução média da impureza de Gini. O número de atributos candidatos por divisão seguiu a raiz quadrada do total. Em DNS, a contagem de registros de resposta (AN) concentrou 58,67\% da importância. Os dois volumes e o bit AA completaram o subconjunto. Essa importância descreve o uso do campo nas divisões da floresta e depende dos demais preditores disponíveis.
+\item \textbf{Seleção estatística univariada.} Para cada atributo, calculou-se a área sob a curva ROC (AUC), atribuindo meio acerto a empates. A ordenação por $|\mathrm{AUC}-0{,}5|$ favorece separação em qualquer sentido. Em DNS, esse critério manteve AN e os volumes, trocando AA pela contagem de registros adicionais (AR). Em ARP, os dois critérios escolheram apenas os volumes. A AUC serviu para ordenar atributos. A medida de avaliação dos classificadores continuou sendo a acurácia balanceada (AB).
+\end{itemize}
+
+A Tabela~\ref{tab:grade020} apresenta as opções. Uma busca exaustiva teria 1.152 combinações de RF incluindo seus dois esquemas de peso e 8.748 de XGBoost antes de variar os pesos. Para cada algoritmo, sortearam-se 24 combinações distintas dos parâmetros estruturais e de aprendizado com semente 42, repetindo cada valor o mesmo número de vezes em sua dimensão. Os mesmos sorteios foram usados em ambos os protocolos e nas três representações. Para cada combinação avaliaram-se as primeiras 200, 500 e 800 árvores da mesma sequência.
+
+\begin{table}[htbp]
+\centering
+\caption{Valores investigados na busca amostral}
+\label{tab:grade020}
+\small
+\begin{tabular}{lll}
+\hline
+Algoritmo & Parâmetro & Valores\\
+\hline
+Ambos & \texttt{n\_estimators} & 200, 500, 800\\
+RF & \texttt{max\_depth} & 5, 10, 20, sem limite\\
+RF & \texttt{min\_samples\_split} & 2, 5, 10\\
+RF & \texttt{min\_samples\_leaf} & 1, 2, 5, 10\\
+RF & \texttt{max\_features} & \texttt{sqrt}, \texttt{log2}\\
+RF & \texttt{class\_weight} & \texttt{None}, \texttt{balanced}\\
+XGBoost & \texttt{learning\_rate} & 0,01 / 0,03 / 0,05 / 0,1\\
+XGBoost & \texttt{max\_depth} & 3, 5, 7\\
+XGBoost & \texttt{min\_child\_weight} & 1, 3, 5\\
+XGBoost & \texttt{subsample} & 0,7 / 0,8 / 1,0\\
+XGBoost & \texttt{colsample\_bytree} & 0,7 / 0,8 / 1,0\\
+XGBoost & \texttt{reg\_alpha} & 0 / 0,1 / 1\\
+XGBoost & \texttt{reg\_lambda} & 1, 5, 10\\
+\hline
+\end{tabular}
+\par\smallskip
+{\footnotesize Fonte: elaboração própria, protocolo do estudo 020.}
+\end{table}
+
+A ponderação alterou a contribuição dos exemplos ao ajuste, preservando a quantidade de respostas em cada classe. Não se fez reamostragem adicional para balancear as classes. No RF, compararam-se pesos uniformes e \texttt{class\_weight=balanced}. No XGBoost, compararam-se pesos uniformes, \texttt{scale\_pos\_weight} igual à razão entre normais e respostas de cenário, e \texttt{sample\_weight} igual a $n/(2n_c)$ para cada resposta da classe $c$, com $n_c$ exemplos entre as $n$ respostas de treino. A razão entre classes foi $1\,436/28$ em DNS e $68/6$ em ARP. Os esquemas foram aplicados separadamente. Os dois esquemas ponderados do XGBoost mantêm a mesma razão de pesos, mas diferem na escala total, que pode afetar a regularização.
+
+A busca produziu 432 avaliações de RF e 648 de XGBoost por protocolo, totalizando 2.160 avaliações de validação. O limiar foi fixado em escore superior a 0,5. Escolheu-se a maior AB na validação, com desempate sucessivo por menos normais sinalizadas, menos árvores e ordem predefinida de execução. Registraram-se as escolhas por representação e a escolha geral de cada algoritmo antes da nova avaliação final. O treino permaneceu restrito ao trecho inicial. A melhora em relação ao piloto exigiu AB estritamente maior sem aumento de normais sinalizadas no mesmo bloco.
+
+\subsection{O efeito de alterar um fator por vez}
+
+Na validação DNS, a comparação com e sem peso, mantendo os outros parâmetros e atributos, produziu 216 pares para cada alternativa. O peso balanceado do RF elevou a AB em 131 pares, dos quais 80 atenderam também ao critério de não aumentar as sinalizações entre normais. No XGBoost, a ponderação da classe positiva elevou a AB em 178 pares e satisfez os dois critérios em 89. O peso por amostra elevou a AB em 184 pares e satisfez ambos em 67.
+
+Mantendo algoritmo, pesos e hiperparâmetros, a seleção por Gini melhorou a AB sem elevar as sinalizações entre normais em 91 de 144 pares do RF e 144 de 216 do XGBoost na validação DNS. Para a seleção por AUC, foram 39 de 144 e 52 de 216. Mesmo assim, as maiores AB individuais de validação vieram dos subconjuntos por AUC. A frequência de melhora ao longo da busca e o melhor valor isolado respondem a perguntas diferentes. Os pares compartilham os mesmos exemplos e não constituem ensaios independentes.
+
+\subsection{O ganho de validação se manteve?}
+
+\begin{table}[htbp]
+\centering
+\caption{Acurácia balanceada por bloco de respostas DNS, em porcentagem}
+\label{tab:ajuste020}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}
+\hline
+Método & Atributos & Validação & Final & Evil Twin\\
+\hline
+Regra & Volume & 59,33 & 48,65 & 46,90\\
+RF do piloto & Todos & 39,36 & 30,35 & 89,97\\
+RF & Todos & 50,68 & 33,83 & 84,87\\
+RF & Gini & 52,10 & 29,36 & 71,27\\
+RF & AUC & 52,98 & 36,05 & 57,51\\
+\hline
+XGBoost do piloto & Todos & 47,88 & 42,10 & 97,43\\
+XGBoost & Todos & 52,14 & 34,42 & 78,51\\
+XGBoost & Gini & 52,34 & 30,81 & 61,66\\
+XGBoost & AUC & 56,06 & 41,27 & 58,10\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.94\linewidth}
+\footnotesize
+Fonte: elaboração própria, estudos 014, 019 e 020. Validação e final correspondem a 1.275 e 529 respostas de Att21. Evil Twin reúne 4.602 respostas. Cada linha da busca usa a configuração escolhida para aquele subconjunto na validação. A comparação entre linhas pode envolver hiperparâmetros diferentes.
+\end{minipage}
+\end{table}
+
+As duas escolhas gerais em DNS usaram 200 árvores. O RF selecionado empregou pesos balanceados, profundidade sem limite, mínimo de dez observações por divisão e por folha e \texttt{sqrt}. O XGBoost selecionado usou peso por amostra, taxa de aprendizado 0,03, profundidade 7, peso mínimo de filho 5, frações de linhas e colunas de 0,7 e regularizações L1 e L2 iguais a 1.
+
+No trecho final, o RF selecionado sinalizou 67 das 443 respostas de cenário e 37 das 86 normais. O RF do piloto sinalizou uma e 34, respectivamente. A AB subiu de 30,35\% para 36,05\%, com três normais a mais sinalizadas. O XGBoost selecionado sinalizou 36 respostas de cenário e 22 normais, ante 33 e 20 no piloto. Sua AB caiu de 42,10\% para 41,27\%. A regra simples superou as duas escolhas gerais em AB nesse trecho.
+
+Há uma exceção relevante entre as alternativas secundárias. Com todos os atributos, o RF ajustado sinalizou uma resposta de cenário e 28 normais no final, ante uma e 34 no piloto. A melhora decorreu exclusivamente de seis sinalizações a menos entre as normais. Em \textit{Evil Twin}, sua AB caiu de 89,97\% para 84,87\%. Assim, nenhum dos seis ajustes de DNS avaliados após a seleção satisfez o critério de melhora em ambos os blocos posteriores à validação.
+
+Em ARP, 315 das 432 configurações de RF empataram na maior AB de validação, de 50,00\%. O RF escolhido não sinalizou nenhuma das 111.543 respostas finais. O XGBoost teve 54 configurações empatadas na maior AB de validação, de 50,74\%. A escolhida sinalizou 78.280 das 111.537 respostas de cenário e cinco das seis normais no final, com AB de 43,42\%. Em ambos os algoritmos, o desempate favoreceu o conjunto completo. Como cada normal muda a especificidade em 16,67 pontos percentuais, a escolha é sensível a poucas observações.
+
+A seleção de atributos e a ponderação foram úteis para identificar quais decisões dependem do trecho avaliado. A busca não demonstrou um ganho estável em relação ao piloto. Em especial, a importância de AN exprime uma associação com a anotação de treino. A contagem de registros, por si só, não informa se um endereço retornado era legítimo.

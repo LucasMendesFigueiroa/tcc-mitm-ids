@@ -1,0 +1,86 @@
+\section{ARP Spoofing e DNS Spoofing por protocolo}
+\label{sec:spoofing021}
+
+Uma mesma taxa de alertas tem interpretações diferentes conforme a composição da captura. No AWID3, as respostas de Att21 incluem as duas classes publicadas de cada protocolo. No WPA3, as respostas ARP do arquivo \textit{ARP Spoofing} e as respostas DNS do arquivo \textit{DNS Spoofing} pertencem, cada grupo, a uma única classe. Esta seção separa a concordância com as anotações de Att21 da frequência com que os métodos sinalizam respostas nos dois arquivos específicos.
+
+\subsection{Comparação por protocolo na captura de origem}
+
+A Tabela~\ref{tab:origem021} retoma o período final de Att21, com os modelos selecionados na validação do estudo 020. Os classificadores de ARP e DNS foram ajustados separadamente. A classe de cenário da captura de \textit{Website Spoofing} abrange diferentes intervenções \cite{awid3}. O protocolo de uma resposta permite agrupá-la nesta tabela, mas não identifica qual intervenção a afetou.
+
+\begin{table}[htbp]
+\centering
+\caption{Sinalizações por classe no período final de Att21}
+\label{tab:origem021}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}
+\hline
+Protocolo & Método & Cenário & Normal & AB (\%)\\
+\hline
+ARP & Regra & 111.537 de 111.537 & 6 de 6 & 50,00\\
+ARP & RF & 0 de 111.537 & 0 de 6 & 50,00\\
+ARP & XGBoost & 78.280 de 111.537 & 5 de 6 & 43,42\\
+\hline
+DNS & Regra & 55 de 443 & 13 de 86 & 48,65\\
+DNS & RF & 67 de 443 & 37 de 86 & 36,05\\
+DNS & XGBoost & 36 de 443 & 22 de 86 & 41,27\\
+\hline
+\end{tabular}
+\par\smallskip
+{\footnotesize Fonte: elaboração própria, reprodução dos estudos 014 e 020.}
+\end{table}
+
+Em ARP, a regra e o RF atingiram a mesma AB de 50\% tomando decisões opostas em todas as respostas. A regra sinalizou inclusive as seis normais. O RF deixou passar todas as respostas de cenário. Em DNS, o RF sinalizou 12 respostas de cenário a mais que a regra e também 24 normais a mais. A contagem por classe revela o custo dessas decisões.
+
+\subsection{Aplicação nos arquivos específicos do WPA3}
+
+Preservaram-se os parâmetros, as transformações e os limiares definidos no AWID3. As previsões dos representantes do estudo 020 foram reproduzidas em Att21 antes da aplicação externa. Os dois arquivos do WPA3 já haviam sido examinados na auditoria. Nenhum deles participou do treino, da seleção de atributos ou da escolha dos limiares.
+
+No arquivo de \textit{ARP Spoofing}, das 763 respostas exportadas, 201 ocorreram durante os 65 segundos iniciais de formação do histórico. Das 562 restantes, seis apresentavam um endereço MAC que o perfil de leitura não pôde interpretar. No arquivo de \textit{DNS Spoofing}, a espera retirou dez das 628 respostas. As 618 restantes continham os campos exigidos. O conjunto comum a todos os métodos em cada arquivo compreendeu, portanto, 556 respostas ARP e 618 DNS.
+
+\begin{table}[htbp]
+\centering
+\caption{Respostas sinalizadas nos arquivos de spoofing do WPA3}
+\label{tab:destino021}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\hline
+Método & Entrada & ARP de 556 & DNS de 618\\
+\hline
+Regra & Volume em 5 s & 414 & 197\\
+PCAD & Volume em 5 s & 312 & 548\\
+Logística com PCA & Combinada & 84 & 33\\
+Logística de 50 s & Série temporal & 288 & 550\\
+1D-CNN & Série temporal & 537 & 493\\
+LSTM & Série temporal & 538 & 0\\
+RF do piloto & Combinada & 98 & 32\\
+XGBoost do piloto & Combinada & 424 & 33\\
+LightGBM & Combinada & 440 & 33\\
+\hline
+RF ajustado & Todos & 0 & 0\\
+RF ajustado & Gini & 0 & 14\\
+RF ajustado & AUC & 0 & 14\\
+XGBoost ajustado & Todos & 367 & 33\\
+XGBoost ajustado & Gini & 366 & 47\\
+XGBoost ajustado & AUC & 366 & 140\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.93\linewidth}
+\footnotesize
+Fonte: elaboração própria, estudo 021. As nove primeiras linhas usam o piloto 014. As seis últimas usam os representantes de 020. A validação de origem selecionou todos os atributos para ARP e o subconjunto por AUC para DNS. As contagens são de respostas sinalizadas, sem confirmação individual de falsificação.
+\end{minipage}
+\end{table}
+
+\textbf{ARP Spoofing.} O XGBoost selecionado sinalizou 367 de 556 respostas (66,01\%) e o RF não sinalizou nenhuma. Há duas limitações importantes. Em 335 respostas, pelo menos um atributo ficou fora do intervalo observado no treino. Além disso, o campo MAC de origem ficou fora do formato de seis octetos em 194 das 202 solicitações e nas seis respostas excluídas. Todas as 556 respostas analisadas tinham ao menos um registro com esse problema nos 60 segundos anteriores. O histórico de vínculos IP--MAC é parcial em todas elas. A ausência de um par no histórico recuperado pode decorrer da própria exportação.
+
+Para avaliar a influência dessa limitação, realizou-se uma análise complementar após o exame da cobertura. Os métodos que dependem somente de volumes podem incluir também as seis respostas sem MAC interpretável. Entre as 562 respostas, a regra sinalizou 414 e o XGBoost selecionado por Gini ou AUC sinalizou 366 em cada variante. Ambos os seletores de ARP haviam mantido apenas os dois volumes. Esses resultados usam um denominador diferente do da Tabela~\ref{tab:destino021}.
+
+\textbf{DNS Spoofing.} O RF selecionado sinalizou 14 de 618 respostas (2,27\%) e o XGBoost, 140 (22,65\%). Todos os campos tabulares permaneceram dentro dos respectivos intervalos de treino. Essa verificação individual não garante que as combinações de campos ou as sequências temporais tenham a mesma distribuição. A logística de 50 segundos sinalizou 550 respostas. No controle complementar de cinco segundos, a logística sinalizou as 618, enquanto a LSTM não sinalizou nenhuma.
+
+\subsection{O que falta para medir a eficácia}
+
+Um método que sinalizasse toda resposta teria 100\% de sinalizações nos dois arquivos. O resultado não revelaria como ele trata uma resposta legítima. As 647 consultas DNS normais pertencem a outra operação do protocolo. As 567 respostas ARP anotadas como normais no arquivo DNS foram observadas em um cenário que também envolveu atividade ARP \cite[p.~11]{wpa3}. Usá-las como controle faria a classe coincidir com o arquivo de origem.
+
+Sem respostas da classe normal no respectivo cenário, faltam os denominadores para a especificidade, a taxa de falsos positivos e a acurácia balanceada. A comparação externa documenta o comportamento dos métodos após a mudança de base. Para estimar eficácia, seriam necessárias respostas legítimas e falsificadas verificadas de modo independente, observadas em condições comparáveis para cada protocolo.

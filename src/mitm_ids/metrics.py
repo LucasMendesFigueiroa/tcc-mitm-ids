@@ -46,6 +46,45 @@ def evaluate(reference, predictions):
                 f1=_ratio(2 * tp, 2 * tp + fp + fn))
 
 
+def paired(reference, rules, models):
+    """One protocol and one population. Agreement is relative to the supplied reference."""
+    truth = _unique(reference, (0, 1, -1, None))
+    rule = _unique(rules, (0, 1, None))
+    model = _unique(models, (0, 1, None))
+    if not truth.keys() == rule.keys() == model.keys():
+        raise ValueError("unmatched keys")
+    keys = ("total", "common", "rule_only", "model_only", "neither",
+            "both_match", "rule_match", "model_match", "neither_match",
+            "rule_only_match", "model_only_match")
+    classes = {k: dict.fromkeys(keys, 0) for k in (0, 1)}
+    out = dict(unknown=0, transition=0, classes=classes)
+    for uid, actual in truth.items():
+        if actual in (None, -1):
+            out["unknown" if actual is None else "transition"] += 1
+            continue
+        row = classes[actual]
+        row["total"] += 1
+        r, m = rule[uid], model[uid]
+        if r is None and m is None:
+            row["neither"] += 1
+        elif r is None or m is None:
+            key = "model_only" if r is None else "rule_only"
+            row[key] += 1
+            row[key + "_match"] += int(actual in (r, m))
+        else:
+            row["common"] += 1
+            name = (("neither_match", "model_match"), ("rule_match", "both_match"))
+            row[name[r == actual][m == actual]] += 1
+    for row in classes.values():
+        row["coverage"] = _ratio(row["common"], row["total"])
+        for method in ("rule", "model"):
+            row[method + "_only_rate"] = _ratio(row[method + "_only_match"], row[method + "_only"])
+            matches = row["both_match"] + row[method + "_match"]
+            row[method + "_common_rate"] = _ratio(matches, row["common"])
+    out["both_classes"] = all(row["common"] > 0 for row in classes.values())
+    return out
+
+
 def episode(start, end, alerts):
     """Relative times, continuous observation, half-open periods. No double counting."""
     if start >= end:

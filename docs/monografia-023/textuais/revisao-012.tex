@@ -1,0 +1,36 @@
+\chapter{Uma divergência de rótulo é um erro?}
+\label{cap:revisaorotulos012}
+\section{O que o filtro público seleciona}
+O cenário Att21 reúne manipulação das associações ARP e resolução DNS em uma mesma captura. A análise da assinatura de ARP é apenas uma parte desse cenário \cite[p.~4 e 10]{awid3}. A equipe do AWID3 propõe um filtro aproximado para localizar o cenário \cite{filtroawid}. Ele verifica se um dos quatro participantes aparece como origem ou destino lógico do quadro na faixa inclusiva de 16.410 a 2.668.583. A presença de um participante pode incluir tráfego legítimo. A descrição pública não estabelece que esse filtro tenha gerado a coluna de classe.
+
+Aplicou-se o critério à exportação completa. Dentro da faixa, uma origem ou destino reconhecido basta para inclusão. Sem correspondência, exigiram-se ambos os campos válidos para concluir exclusão. Dados insuficientes ficaram inconclusivos. O filtro e os identificadores permaneceram isolados da extração de atributos.
+
+\begin{table}[htbp]
+\centering
+\caption{Respostas por anotação e filtro público, antes das esperas}
+\label{tab:rev012}
+\begin{tabular}{llrrr}
+\hline
+Protocolo & Classe & Incluídas & Fora & Inconclusivas\\
+\hline
+ARP & Normal & 23 & 111 & 0\\
+ARP & Cenário & 314.051 & 0 & 0\\
+DNS & Normal & 262 & 1.829 & 2\\
+DNS & Cenário & 2.606 & 0 & 0\\
+\hline
+\end{tabular}
+\par\smallskip
+{\footnotesize Fonte: elaboração própria com a classe original e o filtro da equipe AWID3.}
+\end{table}
+
+Todas as 316.657 respostas de cenário foram incluídas. Também foram incluídas 285 respostas normais. As 285 divergências e as duas respostas inconclusivas foram separadas para revisão. Resolveram-se os números de quadro declarados para ordinais lógicos dentro da mesma parte e protocolo de C03. As 287 chaves foram confirmadas em C04 e na tabela da edição 011. Não houve associação com PCAP.
+
+\section{Critérios para revisar sem induzir circularidade}
+A verificação seguinte usa apenas os trechos após as esperas do capítulo~\ref{cap:atributos012}. Os totais não devem ser somados aos da tabela~\ref{tab:rev012}.
+
+\begin{itemize}
+\item Em ARP, todas as 22 respostas normais dos dois últimos trechos tinham outro MAC observado para o mesmo IPv4 no minuto anterior. Uma resposta legítima também pode surgir em reação a um conflito. Exigir histórico autorizado de vínculos, mudanças legítimas e observação temporal da tabela do receptor para decidir o efeito.
+\item Em DNS, 144 das 1.712 respostas de cenário tinham contagem zero na seção de resposta, assim como 200 das 1.556 normais. Não se pode atribuir redirecionamento por um endereço nessa seção quando ela está vazia. Uma resposta negativa ou uma referência a outro servidor pode ser legítima. Conferir consulta completa, código de retorno, registros de todas as seções, decisão do resolvedor e contexto do cache.
+\end{itemize}
+
+A classe publicada deve permanecer intacta. Uma eventual revisão precisa de referência independente, com data, vínculo e justificativa. Se os registros não permitirem decidir, manter autenticidade desconhecida. Usar o próprio filtro ou os atributos do modelo para corrigir a classe introduziria circularidade.

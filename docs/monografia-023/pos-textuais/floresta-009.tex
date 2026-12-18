@@ -1,0 +1,31 @@
+\chapter{Ensaio de integração com uma floresta aleatória fictícia}
+\label{ap:floresta009}
+O ensaio verifica o percurso entre duas contagens, uma decisão por método e a comparação dos acertos sobre os mesmos exemplos. O uso de florestas em problemas que incluem classes de ARP e DNS tem precedente em \citeonline[p.~4--7]{conjunto}. Os dados, os parâmetros e o alvo deste ensaio foram definidos exclusivamente para verificar o programa. Nenhuma mensagem do AWID3 ou do WPA3 participou do ajuste.
+
+Os 16 pares de treino são o produto cartesiano de $\{0,2,4,6\}$ consigo mesmo. As coordenadas representam pedidos $P$ e respostas $R$. O alvo artificial vale um quando $R\geq4$ e $P\leq4$ e zero nos demais casos. A regra indica um se $R>P$. A escolha dos pares de avaliação e do alvo precedeu o ajuste.
+
+Uma implementação didática em Python 3.12.16 construiu 51 árvores com profundidade máxima três e semente 9. Cada árvore recebeu 16 exemplos sorteados com reposição. Em cada nó foi sorteada uma variável. Foram avaliados cortes entre valores consecutivos distintos pela redução da impureza de Gini ponderada pelo tamanho dos filhos. O nó permaneceu folha se não houve redução. A média das frações de exemplos positivos nas folhas determinou o escore. A decisão valeu um para escore estritamente maior que 0,5. Não houve seleção de hiperparâmetros.
+
+\begin{table}[htbp]
+\centering
+\caption{Decisões por exemplo artificial reservado}
+\label{tab:floresta009}
+\small
+\begin{tabular}{rrrrrr}
+\hline
+$P$ & $R$ & Alvo artificial & Regra & Escore médio & Floresta\\
+\hline
+1 & 1 & 0 & 0 & 0,051 & 0\\
+1 & 3 & 0 & 1 & 0,051 & 0\\
+1 & 5 & 1 & 1 & 0,874 & 1\\
+3 & 1 & 0 & 0 & 0,050 & 0\\
+3 & 5 & 1 & 1 & 0,893 & 1\\
+5 & 5 & 0 & 0 & 0,828 & 1\\
+\hline
+\end{tabular}
+\par Fonte: ensaio fictício da edição 009.
+\end{table}
+
+Ambos os métodos acertaram cinco dos seis casos, com dois acertos positivos, três negativos e um falso positivo. A regra errou o par $(1,3)$ e a floresta errou $(5,5)$. A igualdade das matrizes marginais ocultou duas decisões divergentes. Ao inverter apenas a referência dos seis exemplos após as decisões, os escores permaneceram iguais. O ensaio demonstra a verificação da comparação pareada, sem validade para escolher um modelo ou estimar resultados em tráfego real.
+
+Para reproduzir o exemplo, executar no repositório interno o módulo \texttt{src.mitm\_ids.forest\_fixture} com Python 3.12. A implementação requer apenas a biblioteca padrão e não lê arquivos de dados. A suíte da edição 009 inclui 112 testes, dos quais oito foram acrescentados para os limites de concordância e o ensaio de floresta.

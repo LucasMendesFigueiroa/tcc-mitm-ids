@@ -1,0 +1,81 @@
+\chapter{Introdução}
+Uma resposta de rede pode ter formato válido e ainda assim informar uma associação incorreta. Também pode divergir de uma observação anterior por uma alteração legítima de configuração. Para avaliar um sistema de detecção, é preciso distinguir o que o sensor observou, o que o conjunto de dados anotou e o que se consegue confirmar sobre a mensagem.
+
+O problema de pesquisa consiste em determinar em que condições se pode comparar regras e aprendizado de máquina na identificação de mensagens ARP e DNS falsificadas em redes sem fio. A primeira etapa investiga os campos e as referências disponíveis por pacote. A segunda compara regras e modelos sobre as mesmas respostas, usando como referência as classes publicadas. O capítulo~\ref{cap:discussao019} examina o alcance dessa comparação ao mudar o cenário de coleta.
+
+\section{Fundamentação e trabalhos relacionados}
+O protocolo de resolução de endereços (ARP) permite obter o endereço de enlace associado a um endereço de rede. O código de operação identifica a solicitação ou a resposta \cite{arp}. Para avaliar uma associação anunciada seria necessário conhecer, naquele domínio e instante, os equipamentos autorizados a anunciá-la. Uma troca legítima de equipamento pode mudar a associação.
+
+No sistema de nomes de domínio (DNS), o bit QR distingue consulta e resposta. Uma resposta pode conter vários registros de recurso \cite{dns}. Uma variação da ordem dos endereços não implica mudança no conjunto de respostas. A verificação de autenticidade exige relacionar a consulta e a resposta a uma referência compatível com a visão do resolvedor e com o período observado.
+
+\citeonline{conjunto} investigaram conjuntamente as duas modalidades de falsificação em ambiente de Internet das Coisas. Neste trabalho a distinção entre protocolos também se mantém durante a auditoria. Em particular, uma indicação de cenário DNS não determina a autenticidade das mensagens ARP observadas no mesmo arquivo. A contribuição pretendida é explicitar como essa separação afeta os controles e a comparação entre métodos.
+
+\chapter{Método de auditoria}
+\section{Fontes e unidades de observação}
+A execução local EXP-001, de 17 de dezembro de 2026, utilizou o manifesto 1.5, com 61 identificadores admitidos para o recorte acadêmico. Em AWID3 o recorte acompanha o cenário \textit{Website\_spoofing} descrito na tabela 3 e na figura 5 de \citeonline{awid3}. As 54 partes da exportação desse cenário pertencem a uma mesma origem. No WPA3 foram considerados os cenários ARP e DNS. A versão citada no artigo de \citeonline{wpa3} não identifica por si só a cópia local.
+
+A auditoria conferiu tamanho e SHA-256 das fontes admitidas, contabilizou registros por interface e separou quadros capturados, mensagens interpretáveis e linhas exportadas. A trilha local liga cada observação ao identificador de origem, ordinal e protocolo. O procedimento manteve separadas as vistas sem correspondência comprovada. Uma linha exportada e um quadro com o mesmo ordinal podem representar eventos distintos.
+
+\section{Critérios de análise}
+Em cada exportação, cruzaram-se as classes normal e de cenário com a presença de operação ARP e com a direção da mensagem DNS. Um campo ausente ou ambíguo não foi interpretado como confirmação de normalidade. Para investigar a descrição de rotulagem por intervalo de \citeonline[p.~5]{wpa3}, contaram-se as linhas normais estritamente entre os tempos extremos da classe de cenário em cada arquivo WPA3.
+
+Para cada protocolo, reservou-se o valor 1 para falsificação confirmada e 0 para legitimidade confirmada. A atribuição exige evidência independente vinculada à ocorrência. Na ausência dessa evidência, o valor permanece indeterminado. Uma revisão documental de 16 exemplos selecionados por contraste examinou os campos sem previsões de modelo. Os exemplos não formam amostra aleatória e não houve segunda revisão humana independente.
+
+\chapter{Resultados da auditoria}
+\section{Visibilidade e reconciliação}
+Os cinco arquivos de captura contribuíram com 2.865.062 registros e as 56 exportações com 2.722.113 linhas. Dos 5.587.175 registros, 475 foram recusados pelo perfil de leitura. A contagem reúne 470 fragmentos IPv4, três fragmentos de rede sem fio e dois agregados A-MSDU. Essas recusas estão incluídas nos 5.253.918 registros sem evento de interesse.
+
+\begin{table}[htbp]
+\centering
+\caption{Observações por representação e protocolo no recorte estudado}
+\label{tab:visibilidade}
+\begin{tabular}{lrrr}
+\hline
+Representação & ARP & DNS & Total\\
+\hline
+AWID3, captura & 0 & 0 & 0\\
+AWID3, exportação & 314.482 & 11.781 & 326.263\\
+WPA3, capturas & 765 & 3.076 & 3.841\\
+WPA3, exportações & 1.878 & 1.275 & 3.153\\
+\hline
+Total & 317.125 & 16.132 & 333.257\\
+\hline
+\end{tabular}
+\par\small Fonte: elaboração própria a partir da reconciliação C03-001.
+\end{table}
+
+A Tabela~\ref{tab:visibilidade} soma 329.416 indicadores exportados e 3.841 mensagens interpretadas nas capturas. O total mede observações em diferentes representações. Não é possível deduzir dele o número de mensagens únicas na rede. Na captura AWID3 o perfil de leitura não recuperou mensagens dos protocolos de interesse. O zero indica um limite de visibilidade. As exportações dessa mesma origem contêm indicadores dos dois protocolos.
+
+\section{O que as classes distinguem}
+\begin{table}[htbp]
+\centering
+\caption{Classes publicadas para subconjuntos das exportações}
+\label{tab:classes}
+\small
+\begin{tabular}{llrr}
+\hline
+Origem & Critério de inclusão & Normal & Cenário\\
+\hline
+W-ARP-C & Operação ARP presente & 0 & 965\\
+W-DNS-C & Operação ARP presente & 913 & 0\\
+W-DNS-C & Consulta DNS & 647 & 0\\
+W-DNS-C & Resposta DNS & 0 & 628\\
+AWID3 & Resposta ARP & 134 & 314.051\\
+AWID3 & Resposta DNS & 2.093 & 2.606\\
+\hline
+\end{tabular}
+\par Fonte: elaboração própria a partir das contingências C04-001.
+\end{table}
+
+A Tabela~\ref{tab:classes} usa como denominador em cada linha a soma das duas classes do subconjunto indicado. Em W-ARP-C a presença de operação ARP coincide com todas as 965 linhas de cenário e com nenhuma das 25.911 normais. Já em W-DNS-C, 913 linhas normais contêm operação ARP. A sequência de protocolos descrita por \citeonline[p.~11]{wpa3} torna especialmente incerto o uso dessas linhas como exemplos legítimos de ARP.
+
+Em W-DNS-C, uma regra que marca respostas DNS reproduz as 628 indicações de cenário. Entre as 1.275 linhas com indicação DNS, as outras 647 são consultas. Faltam respostas rotuladas como normais nesse arquivo para um contraste entre respostas. Na AWID3 há respostas nas duas classes. As linhas 2.684 e 35.317 da parte A-00, por exemplo, exibem QR igual a 1 com classes distintas. Os 98 indicadores DNS ambíguos da AWID3 permanecem fora da contagem de respostas.
+
+Em W-ARP-C existem 8.152 linhas normais entre os tempos extremos da classe de cenário, separados por 424 segundos. Em W-DNS-C são 7.058 em uma amplitude de 367 segundos. Portanto, um único intervalo contínuo aplicado a todas as linhas pelo tempo exportado não reproduz a anotação. A resolução temporal e possíveis filtros impedem inferir qual procedimento exato gerou essa divergência.
+
+\chapter{Limites identificados na auditoria inicial}
+Nenhuma das 333.257 observações dispunha de confirmação independente de legitimidade ou falsificação. O resultado vale para as quatro combinações de base e protocolo. A taxa de detecção de falsificações e a taxa de alarmes falsos permanecem indefinidas. Há risco de circularidade se a avaliação recompensar um método por recuperar a direção da mensagem utilizada para separar as classes.
+
+A auditoria inicial motivou uma comparação exploratória da concordância com as anotações publicadas. A análise posterior restringiu a população a respostas e incluiu controles simples para medir quanto da anotação se podia reproduzir a partir do volume de tráfego ou de campos do cabeçalho. Os totais desta etapa referem-se exclusivamente ao recorte inicial. A extensão a outros cenários é apresentada no capítulo~\ref{cap:discussao019}.
+
+Para avaliar eficácia por mensagem, o caso ARP exigiria registros contemporâneos de posse e mudanças autorizadas. Para DNS seriam necessárias consultas vinculadas às respostas esperadas na mesma visão da rede. Em ambos os casos seria preciso verificar a cobertura de exemplos legítimos e falsificados e a independência dos episódios. A eventual confirmação em um protocolo não se estende ao outro. A aplicação descritiva ao WPA3, posterior a esta auditoria, é apresentada na seção~\ref{sec:spoofing021}.

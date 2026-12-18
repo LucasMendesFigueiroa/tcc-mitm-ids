@@ -1,0 +1,66 @@
+% Edição de trabalho 023. Arquivo principal no Overleaf. Usar pdfLaTeX + BibTeX.
+% Dezembro de 2026 identifica a edição do manuscrito, não uma data de defesa.
+\documentclass[12pt,openright,oneside,a4paper,english,brazil]{abntex2-decsi}
+\titulo{Auditoria de mensagens ARP e DNS em redes Wi-Fi e limites da comparação entre regras e aprendizado de máquina}
+\autor{Lucas Mendes Figueiroa}
+\orientador{Dr. Theo Silva Lins}
+\orientadorDepartamento{DECSI -- UFOP}
+\local{João Monlevade}
+\mes{12}
+\ano{2026}
+\instituicao{Universidade Federal de Ouro Preto}
+\instituto{Instituto de Ciências Exatas e Aplicadas}
+\departamento{Departamento de Computação e Sistemas}
+\colegiado{Colegiado do Curso de Engenharia de Computação}
+\curso{Engenharia de Computação}
+\disciplina{CSI496}
+\tipotrabalho{Monografia em elaboração}
+\preambulo{Versão parcial do Trabalho de Conclusão de Curso II em Engenharia de Computação da Universidade Federal de Ouro Preto.}
+\input{config/pacotes.tex}
+\hypersetup{pdfkeywords={ARP, DNS, auditoria, redes sem fio}}
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+\imprimircapa
+\begin{resumo}
+Um classificador pode reproduzir a anotação de um cenário de ataque mesmo quando a autenticidade de cada mensagem permanece desconhecida. Este trabalho investiga essa diferença por meio de uma auditoria por pacote de mensagens ARP e DNS dos conjuntos AWID3 e WPA3 Attacks Dataset e de uma comparação exploratória entre regras e aprendizado de máquina. Preservaram-se os rótulos publicados e aplicaram-se modelos ajustados em uma captura do AWID3 a outra, sem novo treinamento. Em 4.602 respostas DNS do cenário \textit{Evil Twin}, a regressão logística temporal atingiu 53,04\% de acurácia balanceada e a regra de volume atingiu 46,90\%. A regressão sinalizou 72 respostas de cenário e 1.441 normais a mais que a regra. Em uma análise secundária, uma regressão logística baseada apenas no cabeçalho atingiu 49,53\% no trecho final da origem e 99,36\% no destino. Um único padrão de cabeçalho reproduziu suas sinalizações em ambos os trechos. Nos arquivos de falsificação ARP e DNS do WPA3, as respostas de cada protocolo no respectivo cenário pertenciam a uma única classe, o que permitiu contar sinalizações sem estimar a taxa de falsos positivos. Ao usar apenas volumes, nenhum classificador supervisionado superou a regra em acurácia balanceada sem sinalizar mais respostas normais nos dois blocos DNS avaliados do AWID3. Sem uma referência independente por mensagem, permanece indeterminada a eficácia na identificação de falsificações.
+\par\noindent\textbf{Palavras-chave}: auditoria de dados. ARP. DNS. redes sem fio.
+\end{resumo}
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+A classifier can reproduce attack scenario labels even when the authenticity of individual messages remains unknown. This study examines that distinction through a packet-level audit of ARP and DNS messages in AWID3 and the WPA3 Attacks Dataset and an exploratory comparison of rules and machine learning. We preserved the published labels and applied models fitted on one AWID3 capture to another without retraining. Across 4,602 DNS responses in the Evil Twin capture, temporal logistic regression achieved 53.04\% balanced accuracy, compared with 46.90\% for a volume rule. The regression flagged 72 more scenario-labeled responses and 1,441 more normal-labeled responses than the rule. In a secondary analysis, a logistic regression using DNS header fields achieved 49.53\% balanced accuracy in the final source period and 99.36\% in the target capture. A single header pattern reproduced its positive predictions in both samples. In the WPA3 ARP and DNS spoofing files, responses for the corresponding protocol carried a single label, allowing us to count flagged responses but leaving false positive rates undefined. Using traffic counts alone, no supervised classifier outperformed the rule in balanced accuracy without flagging more normal responses in both AWID3 DNS evaluation blocks. Without independent evidence for each message, the ability to identify individual forgeries remains undetermined.
+\par\noindent\textbf{Keywords}: data auditing. ARP. DNS. wireless networks.
+\end{otherlanguage*}
+\end{resumo}
+\tableofcontents*
+\cleardoublepage
+\textual
+\input{textuais/auditoria-arp-dns.tex}
+\input{textuais/proposta-e-escopo.tex}
+\input{textuais/viabilidade-005.tex}
+\input{textuais/comparacao-004.tex}
+\input{textuais/decisoes-006.tex}
+\input{textuais/fronteiras-007.tex}
+\input{textuais/validade-008.tex}
+\input{textuais/campos-008.tex}
+\input{textuais/isolamento-008.tex}
+\input{textuais/temporal-008.tex}
+\input{textuais/concordancia-009.tex}
+\input{textuais/rotulos-010.tex}
+\input{textuais/pca-010.tex}
+\input{textuais/recuperacao-011.tex}
+\input{textuais/atributos-012.tex}
+\input{textuais/revisao-012.tex}
+\input{textuais/discussao-019.tex}
+\input{textuais/conclusao-023.tex}
+\postextual
+\bibliography{bib/auditoria-arp-dns,bib/comparacao-004,bib/decisoes-006,bib/rotulos-010,bib/atributos-012,bib/revisao-012}
+\begin{apendicesenv}
+\partapendices
+\input{pos-textuais/protocolo-preparatorio.tex}
+\input{pos-textuais/verificacao-parcial.tex}
+\input{pos-textuais/ensaios-004.tex}
+\input{pos-textuais/reproducao-005.tex}
+\input{pos-textuais/floresta-009.tex}
+\end{apendicesenv}
+\end{document}
