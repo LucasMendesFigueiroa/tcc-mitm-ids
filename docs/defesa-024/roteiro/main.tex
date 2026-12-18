@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{xcolor,graphicx}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{122F43}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{muted}{HTML}{425D6C}
+\definecolor{mint}{HTML}{7EE4CF}
+\setlength{\parindent}{0pt}
+
+\pagestyle{empty}
+\setlength{\parskip}{4pt}
+\linespread{1.09}
+\newcommand{\defesaminiatura}[1]{\IfFileExists{slides.pdf}{\begin{center}\includegraphics[page=#1,width=.68\linewidth]{slides.pdf}\end{center}}{\medskip}}
+\newcommand{\defesarotulo}[1]{\par\medskip{\bfseries\color{sea}#1\par}}
+\begin{document}
+\color{ink}
+{\small\color{sea}\bfseries SLIDE 01    /    FALA\hfill 00:00 a 00:30    /    30 s\par}
+{\Large\bfseries Abertura da defesa\par}
+\defesaminiatura{1}
+\defesarotulo{Fala sugerida}
+Olá. Eu sou Lucas Mendes Figueiroa. Imaginem que eu me conecte a um ponto de acesso que imita a rede da universidade. Ao consultar um site, ainda posso receber o endereço correto. Quanto dá para concluir sobre uma mensagem quando conhecemos o cenário em que ela circulou?
+
+\defesarotulo{Transição}
+Vou separar três tipos de evidência.
+
+\vfill{\small\color{muted}Monografia 023, proposta e conclusão. Guia 023, abertura.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 1 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 02    /    FALA\hfill 00:30 a 01:20    /    50 s\par}
+{\Large\bfseries O que uma resposta permite afirmar?\par}
+\defesaminiatura{2}
+\defesarotulo{Fala sugerida}
+Em ARP, uma máquina informa qual endereço físico, o MAC, está associado a um endereço IPv4. Em DNS, uma resposta pode informar o endereço de um site. Eu consigo identificar essas operações pelos campos do pacote. Também consigo recuperar o rótulo que o conjunto de dados atribuiu à mensagem. Para decidir se alguém falsificou o conteúdo, preciso saber qual vínculo ou resposta era válido naquele instante. Daí vêm meus dois objetivos. O primeiro é auditar cada pacote. O segundo é comparar regras e modelos nas mesmas respostas, respeitando o significado dos rótulos originais.
+
+\defesarotulo{Transição}
+Cada coleta tem uma função diferente nessa comparação.
+
+\vfill{\small\color{muted}Monografia 023, auditoria e proposta. Guia 023, perguntas da pesquisa.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 2 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 03    /    FALA\hfill 01:20 a 02:15    /    55 s\par}
+{\Large\bfseries Cada captura responde a uma pergunta\par}
+\defesaminiatura{3}
+\defesarotulo{Fala sugerida}
+Comecei com o AWID3. Chamo de Att21 a captura de Website Spoofing. Ela aparece dividida em 54 partes, mas cortar uma gravação em arquivos menores não cria novas execuções do experimento. Separei trechos dessa coleta para desenvolver os modelos. Depois apliquei as configurações fixadas em Evil Twin, que muda o cenário. Por último usei os dois arquivos específicos de ARP e DNS Spoofing da base WPA3 Attacks Dataset. Nesse caso, a pergunta é quantas respostas cada método sinaliza ao mudar de base. Mantive os rótulos publicados e tratei ARP e DNS separadamente.
+
+\defesarotulo{Transição}
+Vou mostrar como evitei que o histórico atravessasse os cortes.
+
+\vfill{\small\color{muted}Estudo 019, origem e transferência. Estudo 021, recortes do WPA3.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 3 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 04    /    FALA\hfill 02:15 a 03:20    /    65 s\par}
+{\Large\bfseries O treino respeitou a ordem da captura\par}
+\defesaminiatura{4}
+\defesarotulo{Fala sugerida}
+Leiam a primeira linha. No treino de DNS havia 1.436 respostas normais e só 28 da classe de cenário. Na validação, a proporção quase se inverteu. Se eu tivesse embaralhado as respostas, poderia colocar momentos vizinhos do mesmo episódio em treino e teste. Mantive a ordem, reiniciei o histórico em cada trecho e esperei 65 segundos para formar as janelas. Usei a validação para escolher as configurações e reservei o trecho final. Como as classes têm tamanhos muito diferentes, uso a acurácia balanceada, ou AB. Ela dá o mesmo peso à fração de respostas de cenário sinalizadas e à fração de normais deixadas sem sinal.
+
+\defesarotulo{Transição}
+Agora vou manter um modelo fixo e mudar a captura.
+
+\vfill{\small\color{muted}Estudo 019, piloto supervisionado. Guia 023, cálculo da acurácia balanceada.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 4 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 05    /    FALA\hfill 03:20 a 04:25    /    65 s\par}
+{\Large\bfseries A acurácia balanceada variou de 49,53\% a 99,36\%\par}
+\defesaminiatura{5}
+\defesarotulo{Fala sugerida}
+Aqui, as duas colunas centrais contam sinalizações dentro de cada classe. Esta regressão logística usa só campos do cabeçalho DNS. Fixei o corte no maior escore das 34 respostas normais da validação de Att21. Só um escore acima dele gera um sinal. No trecho final da mesma coleta, o modelo marcou uma resposta de cada classe. Em Evil Twin, marcou 159 das 161 de cenário e apenas duas das 4.441 normais. Assim cheguei aos 99,36\% de acurácia balanceada. Esse número mede concordância com a anotação de Evil Twin. Ainda preciso explicar por que ela foi tão alta.
+
+\defesarotulo{Transição}
+Para entender a diferença, voltei aos campos de cada mensagem.
+
+\vfill{\small\color{muted}Estudo 019, tabela do limiar de validação. Corte estrito acima de aproximadamente 0,913217.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 5 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 06    /    FALA\hfill 04:25 a 05:25    /    60 s\par}
+{\Large\bfseries Cinco campos reproduziram as sinalizações\par}
+\defesaminiatura{6}
+\defesarotulo{Fala sugerida}
+Depois de observar os escores, encontrei uma combinação simples. Há uma pergunta, um registro na seção de resposta, nenhum nas seções de autoridade e adicionais, e o bit AA está ligado. A seção de autoridade vazia e o bit ligado são informações diferentes. O bit indica que o servidor se apresenta como autoridade. Essa combinação reproduziu as decisões positivas na validação, no fim de Att21 e em Evil Twin. Para fazer isso, nem precisei comparar o endereço devolvido com o correto. Como encontrei o padrão depois de ver os resultados, ele é uma hipótese para testar em uma coleta nova.
+
+\defesarotulo{Transição}
+No ARP, o ponto de observação também muda a interpretação.
+
+\vfill{\small\color{muted}Monografia 023, discussão 019 e conclusão 023. Campos QD, AN, NS, AR e AA.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 6 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 07    /    FALA\hfill 05:25 a 06:25    /    60 s\par}
+{\Large\bfseries O histórico ARP muda conforme a vista\par}
+\defesaminiatura{7}
+\defesarotulo{Fala sugerida}
+Para cada resposta ARP, olhei os 60 segundos completos anteriores e procurei outro MAC associado ao mesmo IPv4. No CSV encontrei isso em uma das 556 respostas elegíveis. Na captura Ethernet encontrei em 374 de 376. As populações são diferentes. O CSV tem 200 registros com MAC abreviado, incluindo 194 pedidos e seis respostas, o que também afeta o histórico. Mesmo as duas correspondências únicas encontradas usavam uma chave parcial. Por isso preservei cada vista e não completei endereços por posição. Uma troca de equipamento autorizada também poderia mudar o MAC.
+
+\defesarotulo{Transição}
+Vou separar o efeito dessa elegibilidade da contagem de sinais.
+
+\vfill{\small\color{muted}Estudo 022, tabela das vistas ARP. Os dois indicadores históricos podem se sobrepor.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 7 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 08    /    FALA\hfill 06:25 a 07:30    /    65 s\par}
+{\Large\bfseries No WPA3, só podemos contar sinalizações\par}
+\defesaminiatura{8}
+\defesarotulo{Fala sugerida}
+Agora uso apenas volumes. Das 763 respostas ARP do CSV, 201 ficaram na espera inicial. Restam 562. Posso contar até as seis respostas com MAC abreviado porque esse cálculo dispensa o endereço completo. Em DNS, restam 618 respostas. Reparem nos extremos da coluna DNS. A regressão de cinco segundos marcou todas e a rede recorrente LSTM não marcou nenhuma. Há consultas normais no arquivo, mas a unidade avaliada é a resposta. Todas as respostas elegíveis pertencem à classe de cenário. Sem respostas normais, não consigo estimar quantas seriam sinalizadas indevidamente nem escolher um vencedor por essa tabela.
+
+\defesarotulo{Transição}
+Investiguei por que a LSTM se comportou de forma tão diferente em ARP.
+
+\vfill{\small\color{muted}Estudos 021 e 022. A comparação comum exige o MAC completo e usa 556 respostas ARP, das quais a LSTM sinaliza 538.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 8 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 09    /    FALA\hfill 07:30 a 08:45    /    75 s\par}
+{\Large\bfseries O volume de respostas pesou mais em ARP\par}
+\defesaminiatura{9}
+\defesarotulo{Fala sugerida}
+A LSTM recebe dez blocos de cinco segundos. Cada bloco resume o volume de pedidos e de respostas. Para testar a sensibilidade da rede, mantive os pesos fixos e mudei uma entrada por vez. Troquei os valores de um canal pela média usada na padronização do treino. Isso não equivale a apagar pacotes. Com os históricos observados, houve 544 sinais. Ao neutralizar os pedidos, sobraram 489. Ao neutralizar as respostas, sobrou um. Inverter a ordem dos blocos ainda produziu 535. O resultado indica sensibilidade ao volume de respostas nessas entradas. Não permite concluir qual pacote era falso. Em DNS, mesmo com cinco inicializações da rede, nenhum escore chegou ao corte de meio no WPA3.
+
+\defesarotulo{Transição}
+Volto agora ao AWID3, onde posso comparar as duas classes.
+
+\vfill{\small\color{muted}Estudo 022, sensibilidade da LSTM. Semente 42 no gráfico. Máximo DNS de 0,4668 entre cinco inicializações.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 9 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 10    /    FALA\hfill 08:45 a 09:55    /    70 s\par}
+{\Large\bfseries O ganho em DNS veio com mais alertas\par}
+\defesaminiatura{10}
+\defesarotulo{Fala sugerida}
+Aqui usei a mesma amostra de 4.602 respostas DNS para os dois métodos. A regra sinaliza quando o volume de respostas supera o de consultas nos cinco segundos completos anteriores. A regressão desta tabela usa 50 segundos de histórico. Ela é diferente daquela que usou os cinco campos do cabeçalho. A acurácia balanceada subiu 6,14 pontos percentuais. Em termos líquidos, a regressão marcou mais 72 respostas de cenário. Também marcou mais 1.441 normais. A fração de normais sinalizadas passou de cerca de 16 para 48 por cento. Como mudei o método e o tempo observado, não atribuo toda a diferença ao aprendizado. E ainda falta autenticar as respostas para medir falsos alarmes em operação.
+
+\defesarotulo{Transição}
+Será que algum modelo melhorou a média sem aumentar os sinais em normais?
+
+\vfill{\small\color{muted}Estudo 019, comparação conjunta. As diferenças são líquidas e as taxas de normais são 15,51\% e 47,96\%.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 10 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 11    /    FALA\hfill 09:55 a 11:00    /    65 s\par}
+{\Large\bfseries O ganho se repetiu nas duas capturas?\par}
+\defesaminiatura{11}
+\defesarotulo{Fala sugerida}
+Quando uso só o volume, posso recuperar 132 respostas normais que estavam fora da comparação anterior por falta de campos locais válidos. Assim, Evil Twin passa a ter 4.734 respostas e os percentuais mudam. Comparei o trecho final de Att21 e Evil Twin com dois critérios simultâneos. A acurácia balanceada deveria subir e o número de normais sinalizadas deveria ficar igual ou cair em ambas as amostras. Nenhum dos modelos supervisionados de volume conseguiu isso. Só o PCAD cumpriu os dois critérios. Esse detector, que usa o erro de reconstrução por componentes principais, obteve 50\% em Att21 deixando todas as respostas sem sinal, inclusive as 443 da classe de cenário.
+
+\defesarotulo{Transição}
+O que esses resultados permitem defender sobre a pesquisa?
+
+\vfill{\small\color{muted}Estudo 022, comparação de modelos por volume. O PCAD é um detector de anomalias separado dos modelos supervisionados.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 11 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 12    /    FALA\hfill 11:00 a 12:00    /    60 s\par}
+{\Large\bfseries O rótulo de cenário não comprova falsificação\par}
+\defesaminiatura{12}
+\defesarotulo{Fala sugerida}
+Volto ao exemplo inicial. Uma resposta DNS pode seguir o padrão de um ataque e ainda devolver o endereço correto. A auditoria mostrou exatamente quais campos sustentam cada decisão e onde a evidência acaba. A comparação mostrou o custo de sinalizar mais respostas de cenário. Para concluir que houve falsificação individual, eu precisaria do histórico autorizado de vínculos IP e MAC no ARP e da resposta esperada naquele momento no DNS. Em novas sessões, eu fixaria antes o limite de alertas e testaria mensagens legítimas e falsas com o mesmo cabeçalho. Esse é o próximo experimento que pode separar as duas explicações.
+
+\defesarotulo{Encerramento}
+Obrigado pela atenção. Fico à disposição para as perguntas.
+
+\vfill{\small\color{muted}Conclusão 023. Encerre aqui e abra os slides seguintes apenas durante a arguição.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 12 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 13    /    APOIO\hfill Arguição    /    fora dos 12 minutos\par}
+{\Large\bfseries O ajuste das árvores funcionou em outra coleta?\par}
+\defesaminiatura{13}
+\defesarotulo{Resposta sugerida}
+Por protocolo, fiz 432 avaliações de Random Forest e 648 de XGBoost. Comparei atributos completos, seleção pela importância da floresta e seleção pela área sob a curva ROC. Também examinei a ponderação das classes. Escolhi pela validação, sem usar Evil Twin para escolher o vencedor. A floresta melhorou no trecho final, mas caiu em Evil Twin. O XGBoost ajustado caiu em ambos. Isso indica o risco de escolher pela melhor pontuação de um único trecho.
+
+\defesarotulo{Durante a resposta}
+Se perguntarem sobre generalização, ressalte que a busca não acrescentou sessões independentes.
+
+\vfill{\small\color{muted}Estudo 020, seleção por AUC para os dois modelos da tabela. Limiar estrito acima de 0,5.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 13 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 14    /    APOIO\hfill Arguição    /    fora dos 12 minutos\par}
+{\Large\bfseries Como decisões opostas podem dar 50\%?\par}
+\defesaminiatura{14}
+\defesarotulo{Resposta sugerida}
+A regra marcou todas as respostas. Acertou toda a classe de cenário e errou toda a classe normal. A floresta deixou todas sem sinal. As taxas de acerto se inverteram. A média de cem e zero é cinquenta nos dois casos. Por isso sempre apresento os denominadores. Havia apenas seis respostas normais. Mudar uma única decisão nessa classe mudaria a acurácia balanceada em cerca de 8,33 pontos percentuais, mantendo a outra classe fixa.
+
+\defesarotulo{Durante a resposta}
+Mostre as duas colunas antes de comentar a média.
+
+\vfill{\small\color{muted}Estudo 021, ARP. A tabela conta sinais em cada classe, inclusive entre as normais.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 14 / 15\par}
+\clearpage
+{\small\color{sea}\bfseries SLIDE 15    /    APOIO\hfill Arguição    /    fora dos 12 minutos\par}
+{\Large\bfseries Como testar falsificações individuais?\par}
+\defesaminiatura{15}
+\defesarotulo{Resposta sugerida}
+No ARP, eu usaria o registro de configuração e de mudanças autorizadas da rede para separar uma troca legítima de um vínculo indevido. No DNS, obteria uma referência independente e válida para o instante e o contexto da consulta. Depois cruzaria duas condições. Primeiro, manter o cabeçalho e variar a autenticidade. Segundo, manter a autenticidade e variar o cabeçalho. Reservaria sessões completas para teste e decidiria o limite de alertas antes do ajuste. É uma proposta para outra coleta e não altera os rótulos usados aqui.
+
+\defesarotulo{Durante a resposta}
+Retome a pergunta da banca e explicite qual evidência ainda falta.
+
+\vfill{\small\color{muted}Conclusão 023, seção sobre novas coletas. Guia de defesa 023, arguição.\par\medskip Lucas Mendes Figueiroa / UFOP\hfill 15 / 15\par}
+\end{document}
